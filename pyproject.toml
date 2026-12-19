@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orquestator-multiagents"
+description = "Install Orquestator MultiAgents for coding harnesses"
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["version"]
+
+[project.scripts]
+orquestator = "orquestator.cli:main"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src/__init__.py", "src/cli.py", "src/build.py", "src/install.py", "src/core", "src/adapters"]
+exclude = ["**/__pycache__", "*.pyc"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = "orquestator"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/README.md", "/LICENSE", "/pyproject.toml"]
+exclude = ["/src/tests", "**/__pycache__", "*.pyc"]
