@@ -1,82 +1,93 @@
 # Orquestator MultiAgents
 
-Sistema multiagente para harnesses de desarrollo. El orquestador coordina el
-trabajo de agentes especializados y cada harness ejecuta sus propios agentes.
-El generador empaqueta las definiciones para Codex y OpenCode.
+Orquestador multiagente para proyectos de **Codex** y **OpenCode**. Coordina la
+planificación, la implementación, las pruebas y la revisión mediante agentes
+especializados. Cada harness ejecuta esos agentes con sus propias herramientas
+y permisos.
 
-## Instalar en un comando
+## Inicio rápido
 
-Desde la raíz del proyecto destino, con [uv](https://docs.astral.sh/uv/getting-started/installation/) disponible:
+Necesitas **Git en el PATH**, acceso a GitHub y el harness que vas a usar.
+Ejecuta el comando de tu sistema desde la raíz del proyecto destino y elige
+**Codex** u **OpenCode** cuando el instalador te lo pida.
+Los scripts reutilizan `uv` si está instalado o preparan una copia temporal.
 
-```sh
-uvx --from git+https://github.com/vadidlava/Orquestator-MultiAgents.git orquestator init --harness codex
-```
-
-Usa `--harness opencode` para OpenCode. Añade `--dry-run` al final para ver los
-cambios previstos o `--target /ruta/al/proyecto` para indicar otro directorio.
-Para actualizar desde Git, repite el comando con `uvx --refresh --from …`.
-El instalador actualiza copias intactas y reporta conflictos con ediciones locales.
-
-Para probar cambios locales antes de que lleguen a GitHub, ejecuta desde este repositorio:
+### Linux y macOS
 
 ```sh
-python3 -B -m src.cli init --harness codex --target /ruta/al/proyecto
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh
 ```
 
-## Código fuente
+### Windows
 
-- [`src/core/`](src/core/) contiene las skills, validadores, fixtures, plantillas y
-  las instrucciones comunes de cada rol.
-- [`src/adapters/`](src/adapters/) contiene los prompts de arranque, los fragmentos
-  de rol y los archivos fuente que el instalador copia a las rutas de cada harness.
+```powershell
+irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1 | iex
+```
 
-Edita el contenido compartido en `src/core/` y las diferencias del harness en
-su adaptador. Git lleva el historial de las definiciones. El generador empaqueta
-el estado actual de `src/`. Para reconstruir un paquete anterior, ejecuta el
-generador desde el commit correspondiente.
+### Opciones de instalación
 
-`main` contiene el código de instalación y empaquetado. La rama `develop` reúne
-la guía de contribución, las pruebas y el material histórico de `00-Preview`.
-
-## Generar los paquetes
-
-Desde la raíz del repositorio, con Python 3 y su biblioteca estándar:
+Para automatizar la instalación o previsualizar los cambios, indica el harness
+en el comando.
 
 ```sh
-python3 src/build.py
-python3 src/build.py --harness codex --out /ruta/de/salida
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex --dry-run
 ```
 
-El primer comando genera `dist/orquestator-codex.zip` y
-`dist/orquestator-opencode.zip`. Cada ZIP incluye su instalador y los
-archivos que necesita el harness. Cada ejecución reemplaza los ZIP del mismo
-nombre en el directorio de salida.
-
-## Instalar desde un ZIP
-
-Extrae el ZIP del harness y ejecuta estos comandos desde el directorio extraído:
-
-```sh
-python3 install.py --target /ruta/al/proyecto
-python3 install.py --target /ruta/al/proyecto --apply
+```powershell
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1'))) -Harness codex -DryRun
 ```
 
-El primer comando muestra los cambios previstos. El segundo los aplica si
-encuentra el destino libre de conflictos. El instalador guarda un registro de
-archivos en `.orquestator/` para actualizar las copias instaladas que siguen
-intactas. Si encuentra una edición local en un archivo administrado, informa
-el conflicto. Si una revisión retira archivos del paquete, indica cuáles revisar
-en el proyecto. En Codex se integra un bloque delimitado en `AGENTS.override.md`
-si tiene contenido, o en `AGENTS.md`. Se respeta la configuración propia del
-proyecto cuando ya existe. Si antes integraste
-el bundle manualmente, revisa los archivos en conflicto antes de migrar.
-`PLAN.md` y `HANDOFF.md` son estado del proyecto.
+| Acción | Linux y macOS | Windows |
+| --- | --- | --- |
+| Instalar para OpenCode | `--harness opencode` | `-Harness opencode` |
+| Ver los cambios previstos | `--dry-run` | `-DryRun` |
+| Elegir otro directorio | `--target /ruta/al/proyecto` | `-Target 'C:\ruta\al\proyecto'` |
 
-Abre una sesión nueva desde el proyecto instalado. En OpenCode selecciona
-`orchestrator` como agente principal. En Codex, acepta la confianza del proyecto
-si el harness la solicita. Cada ZIP usa las rutas de proyecto de su harness.
-Si ambos paquetes se instalan en el mismo destino, las plantillas compartidas
-con contenido diferente se reportan como conflictos.
+### Abrir el proyecto y actualizar
 
-El adaptador y el plugin de Claude Code son la siguiente etapa. Las skills y
-los validadores compartidos ya se pueden reutilizar para generarlos.
+- **Codex**. Abre una sesión nueva desde el proyecto y acepta la confianza si
+  Codex la solicita.
+- **OpenCode**. Abre el proyecto y selecciona `orchestrator` como agente principal.
+
+Para actualizar, repite el mismo comando. El instalador actualiza los archivos
+administrados que siguen intactos y reporta los conflictos con ediciones locales.
+
+## Qué incluye
+
+- Un equipo base con roles de arquitectura, liderazgo técnico, implementación,
+  pruebas y revisión bajo la coordinación del orquestador.
+- Skills, validadores y plantillas para planificar tareas, comprobar evidencia y
+  recuperar el contexto entre sesiones.
+- Instalación y actualización por proyecto con registro de los archivos
+  administrados en `.orquestator/`.
+
+## Arquitectura y estructura
+
+El generador combina las definiciones compartidas con el adaptador elegido y
+produce los archivos que se instalan en el proyecto destino. La CLI y el
+generador usan la biblioteca estándar de Python. Los scripts de arranque usan
+POSIX shell y PowerShell.
+
+| Ruta | Contenido |
+| --- | --- |
+| [`src/core/`](src/core/) | Roles, skills, validadores y plantillas compartidas. |
+| [`src/adapters/`](src/adapters/) | Arranque, roles y configuración por harness. |
+| [`src/cli.py`](src/cli.py) y [`src/install.py`](src/install.py) | Comando `orquestator init` e instalación en el proyecto destino. |
+| [`src/build.py`](src/build.py) | Renderizado de definiciones y generación de ZIP. |
+
+## Desarrollo y contribuciones
+
+`main` contiene la CLI y los archivos necesarios para distribuir el proyecto.
+En `develop` están la [guía de contribución](AGENTS.md), las pruebas y la
+[bóveda de documentación](docs/01-orquestator-vault/Inicio.md).
+
+Los cambios se prueban con `unittest`, incluyendo la generación de paquetes, la
+reinstalación y los conflictos con archivos locales. Para los comandos de
+desarrollo y los procedimientos para ZIP, consulta
+[Instalación y validación](docs/01-orquestator-vault/Operaci%C3%B3n/Instalaci%C3%B3n%20y%20validaci%C3%B3n.md).
+Abre `docs/01-orquestator-vault/` en Obsidian para consultar las decisiones y el
+[diagrama de arquitectura](docs/01-orquestator-vault/Recursos/arquitectura-instalacion.svg).
+
+## Licencia
+
+[MIT](LICENSE).
