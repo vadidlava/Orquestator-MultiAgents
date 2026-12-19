@@ -1,31 +1,29 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('', 'codex', 'opencode')]
+    [ValidateSet('', 'codex', 'opencode', 'claude-code')]
     [string] $Harness,
-
-    [string] $Target,
 
     [switch] $DryRun
 )
 
 & {
-    param([bool] $HasTarget)
+    if ($PWD.Provider.Name -ne 'FileSystem') {
+        throw 'Run the installer from the project root in the file system.'
+    }
 
     if (-not $Harness) {
-        switch -Regex (Read-Host 'Choose a harness [1] Codex [2] OpenCode') {
+        switch -Regex (Read-Host 'Choose a harness [1] Codex [2] OpenCode [3] Claude Code') {
             '^(1|codex)$' { $Harness = 'codex' }
             '^(2|opencode)$' { $Harness = 'opencode' }
-            default { throw 'Choose 1 for Codex or 2 for OpenCode.' }
+            '^(3|claude-code)$' { $Harness = 'claude-code' }
+            default { throw 'Choose 1 for Codex, 2 for OpenCode, or 3 for Claude Code.' }
         }
     }
 
     $ErrorActionPreference = 'Stop'
     $sourceUrl = 'git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main'
     $arguments = @('--refresh', '--from', $sourceUrl, 'orquestator', 'init', '--harness', $Harness.ToLowerInvariant())
-    if ($HasTarget) {
-        $arguments += @('--target', $Target)
-    }
     if ($DryRun) {
         $arguments += '--dry-run'
     }
@@ -67,4 +65,4 @@ param(
         $env:UV_UNMANAGED_INSTALL = $previousInstallPath
         Remove-Item -LiteralPath $uvDirectory -Recurse -Force
     }
-} ($PSBoundParameters.ContainsKey('Target'))
+}

@@ -1,6 +1,6 @@
 ---
 name: verify-report
-description: Re-verify a subagent's report from evidence before ticking any PLAN.md box. Load when a subagent returns a report, and before marking any PLAN.md box: re-read the diff, have the tester re-run the affected tests, check every file:line citation, recount every number from the artifact, measure when two sources contradict, read both files when a claim asserts a relation between them, and report discrepancies with evidence.
+description: "Re-verify a subagent's report from evidence before ticking any PLAN.md box. Load when a subagent returns a report, and before marking any PLAN.md box: re-read the diff, have the tester re-run the affected tests, check every file:line citation, recount every number from the artifact, measure when two sources contradict, read both files when a claim asserts a relation between them, and report discrepancies with evidence."
 ---
 
 # Verify-report

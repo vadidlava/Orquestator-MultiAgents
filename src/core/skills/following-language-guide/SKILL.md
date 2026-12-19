@@ -1,6 +1,6 @@
 ---
 name: following-language-guide
-description: Consults the official coding guide of the project's language and version before writing code, and writes with its current features instead of legacy patterns. Use when a coder is about to write code in a named language and version, or when a reviewer must check code against that guide. Triggers: language guide, coding guide, ES6+, current language features. Do not use for choosing the language or version, for architecture decisions, or when no language and version are fixed in the brief.
+description: "Consults the official coding guide of the project's language and version before writing code, and writes with its current features instead of legacy patterns. Use when a coder is about to write code in a named language and version, or when a reviewer must check code against that guide. Triggers: language guide, coding guide, ES6+, current language features. Do not use for choosing the language or version, for architecture decisions, or when no language and version are fixed in the brief."
 ---
 
 # Following-language-guide

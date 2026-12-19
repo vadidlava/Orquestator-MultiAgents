@@ -1,6 +1,6 @@
 ---
 name: detecting-work-system
-description: Detects the project's work-definition system on first contact, adopts it, classifies the task's work type, and records in PLAN.md section 0 the workflow state per work type and the workflow governing the task. Use on first contact with a project, before any delegation. Triggers: first contact, detect the work system, adopt the work system, classify the work type, record the workflow state. Do not use for planning a task, for evaluating the roster, or for designing a missing workflow (that is designing-workflow).
+description: "Detects the project's work-definition system on first contact, adopts it, classifies the task's work type, and records in PLAN.md section 0 the workflow state per work type and the workflow governing the task. Use on first contact with a project, before any delegation. Triggers: first contact, detect the work system, adopt the work system, classify the work type, record the workflow state. Do not use for planning a task, for evaluating the roster, or for designing a missing workflow (that is designing-workflow)."
 ---
 
 # Detecting work-system
