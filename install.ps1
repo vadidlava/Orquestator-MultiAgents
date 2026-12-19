@@ -1,0 +1,59 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)]
+    [ValidateSet('codex', 'opencode')]
+    [string] $Harness,
+
+    [string] $Target,
+
+    [switch] $DryRun
+)
+
+$ErrorActionPreference = 'Stop'
+$sourceUrl = 'git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main'
+$arguments = @('--refresh', '--from', $sourceUrl, 'orquestator', 'init', '--harness', $Harness.ToLowerInvariant())
+if ($PSBoundParameters.ContainsKey('Target')) {
+    $arguments += @('--target', $Target)
+}
+if ($DryRun) {
+    $arguments += '--dry-run'
+}
+
+if (-not (Get-Command git -CommandType Application -ErrorAction SilentlyContinue)) {
+    throw 'Git must be available on PATH to install Orquestator from GitHub.'
+}
+
+$runner = Get-Command uvx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $runner) {
+    $runner = Get-Command uv -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($runner) {
+        $arguments = @('tool', 'run') + $arguments
+    }
+}
+
+if ($runner) {
+    & $runner.Source @arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Orquestator exited with code $LASTEXITCODE."
+    }
+    return
+}
+
+$uvDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ('orquestator-uv-' + [guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $uvDirectory
+$previousInstallPath = $env:UV_UNMANAGED_INSTALL
+try {
+    Write-Host 'Preparing a temporary copy of uv...'
+    $env:UV_UNMANAGED_INSTALL = $uvDirectory
+    $installer = Invoke-RestMethod -Uri 'https://astral.sh/uv/install.ps1' -UseBasicParsing
+    & ([scriptblock]::Create($installer))
+
+    & (Join-Path $uvDirectory 'uvx.exe') @arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Orquestator exited with code $LASTEXITCODE."
+    }
+} finally {
+    $env:UV_UNMANAGED_INSTALL = $previousInstallPath
+    Remove-Item -LiteralPath $uvDirectory -Recurse -Force
+}

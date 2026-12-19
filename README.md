@@ -7,23 +7,36 @@ agentes con sus propias herramientas y permisos.
 
 ## Instalar en un comando
 
-Con [uv](https://docs.astral.sh/uv/getting-started/installation/) disponible,
-ejecuta este comando desde la raíz del proyecto destino.
+Ejecuta el comando de tu sistema desde la raíz del proyecto destino. Los
+scripts requieren Git y reutilizan `uv` si ya está disponible. Si falta,
+preparan una copia temporal.
+
+### Linux y macOS
 
 ```sh
-uvx --from git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main orquestator init --harness codex
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex
 ```
 
 Usa `--harness opencode` para OpenCode. Añade `--dry-run` para ver los cambios
-previstos, o `--target /ruta/al/proyecto` para elegir otro directorio.
+previstos o `--target /ruta/al/proyecto` para elegir otro directorio.
+
+### Windows
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1' -UseBasicParsing))) -Harness codex
+```
+
+Usa `-Harness opencode` para OpenCode. Añade `-DryRun` para ver los cambios
+previstos o `-Target 'C:\ruta\al\proyecto'` para elegir otro directorio.
+
+### Abrir el proyecto y actualizar
 
 - **Codex**. Abre una sesión nueva desde el proyecto y acepta la confianza si
   Codex la solicita.
 - **OpenCode**. Abre el proyecto y selecciona `orchestrator` como agente principal.
 
-Para actualizar, repite el comando con `--refresh` inmediatamente después de
-`uvx`. El instalador actualiza los archivos administrados que siguen intactos y
-reporta los conflictos con ediciones locales.
+Para actualizar, repite el mismo comando. El instalador actualiza los archivos
+administrados que siguen intactos y reporta los conflictos con ediciones locales.
 
 ## Arquitectura y código fuente
 
