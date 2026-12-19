@@ -1,0 +1,4 @@
+name = "technical-lead"
+description = {{role_description}}
+
+developer_instructions = {{toml_role_body}}
