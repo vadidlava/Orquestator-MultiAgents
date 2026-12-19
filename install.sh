@@ -6,14 +6,28 @@ install_orquestator() {
 
     case "${1:-}" in
         -h|--help)
-            printf '%s\n' 'Usage: sh install.sh --harness codex|opencode [--target DIRECTORY] [--dry-run]'
+            printf '%s\n' 'Usage: sh install.sh [--harness codex|opencode [--target DIRECTORY] [--dry-run]]'
             return 0
             ;;
     esac
 
     if [ "$#" -eq 0 ]; then
-        printf '%s\n' 'Choose a harness with --harness codex or --harness opencode.' >&2
-        return 2
+        if ! ( : </dev/tty ) 2>/dev/null; then
+            printf '%s\n' 'In a non-interactive shell, pass --harness codex or --harness opencode.' >&2
+            return 2
+        fi
+        printf '%s' 'Choose a harness [1] Codex [2] OpenCode: ' >&2
+        if ! IFS= read -r choice </dev/tty; then
+            return 2
+        fi
+        case "$choice" in
+            1|codex) set -- --harness codex ;;
+            2|opencode) set -- --harness opencode ;;
+            *)
+                printf '%s\n' 'Choose 1 for Codex or 2 for OpenCode.' >&2
+                return 2
+                ;;
+        esac
     fi
     if ! command -v git >/dev/null 2>&1; then
         printf '%s\n' 'Git must be available on PATH to install Orquestator from GitHub.' >&2

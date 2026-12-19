@@ -8,19 +8,33 @@ y permisos.
 ## Inicio rápido
 
 Necesitas **Git en el PATH**, acceso a GitHub y el harness que vas a usar.
-Ejecuta el comando de tu sistema desde la raíz del proyecto destino.
+Ejecuta el comando de tu sistema desde la raíz del proyecto destino y elige
+**Codex** u **OpenCode** cuando el instalador te lo pida.
 Los scripts reutilizan `uv` si está instalado o preparan una copia temporal.
 
 ### Linux y macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh
 ```
 
 ### Windows
 
 ```powershell
-& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1' -UseBasicParsing))) -Harness codex
+irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1 | iex
+```
+
+### Opciones de instalación
+
+Para automatizar la instalación o previsualizar los cambios, indica el harness
+en el comando.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex --dry-run
+```
+
+```powershell
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1'))) -Harness codex -DryRun
 ```
 
 | Acción | Linux y macOS | Windows |
