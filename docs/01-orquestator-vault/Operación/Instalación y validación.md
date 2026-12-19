@@ -25,7 +25,7 @@ irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/ins
 ```
 
 > [!info] Disponibilidad desde GitHub
-> Estos comandos descargan los scripts de `main`. La comprobación desde las URLs públicas queda pendiente de publicar la rama con el cambio `d64d0cd`. Para validar cambios antes de publicar, usa [[#Pruebas desde el código fuente]].
+> Estos comandos descargan los scripts publicados en `main`. Consulta [[#Validación desde las URLs públicas]] para ver los resultados de la primera publicación.
 
 Después de instalar, abre una sesión nueva de Codex en el proyecto y acepta la confianza si se solicita. En OpenCode, abre el proyecto y selecciona `orchestrator` como agente principal.
 
@@ -116,5 +116,16 @@ OK: section 0 links the work system (framework: OpenSpec); workflow states: deve
 ```
 
 La prueba cubrió el despacho de arranque, la ejecución del validador y la devolución de evidencia. El cierre del primer contacto abarca etapas adicionales y sigue pendiente.
+
+### Validación desde las URLs públicas
+
+Después de la fusión del PR #1, ambas URLs respondieron HTTP 200. Los scripts descargados de `main` coincidieron byte por byte con los de la rama de distribución en `d64d0cd`, y `uv` compiló el paquete desde el commit de fusión `241ee81`.
+
+En macOS se ejecutó `install.sh` para Codex e `install.ps1` para OpenCode con PowerShell 7.6.11, usando destinos temporales separados y el harness explícito. En ambos casos la vista previa anunció 161 cambios y dejó el destino vacío. La primera aplicación realizó 161 cambios y la reinstalación reportó cero cambios.
+
+- **Codex**. Se comprobó `AGENTS.md`, `.codex/orchestrator.md`, `.codex/agents/tester.toml`, `.agents/skills/briefing/SKILL.md` y `.orquestator/codex.json`.
+- **OpenCode**. Se comprobó `.opencode/agents/orchestrator.md`, `.opencode/agents/tester.md`, `.agents/skills/briefing/SKILL.md` y `.orquestator/opencode.json`.
+
+La comprobación en Windows nativo continúa pendiente. [PR #1](https://github.com/vadidlava/Orquestator-MultiAgents/pull/1)
 
 Parte de [[Arquitectura]] para ubicar cada archivo fuente y usa [[Bandeja de entrada]] para capturar nuevas verificaciones por hacer.

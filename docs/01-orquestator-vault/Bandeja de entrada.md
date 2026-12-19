@@ -11,7 +11,7 @@ Anota aquí ideas, preguntas y hallazgos con la fecha y el enlace a su evidencia
 
 ## Pendientes conocidos
 
-- [ ] Cuando se publique `main`, ejecutar los comandos públicos desde un proyecto temporal y registrar los archivos que instala cada harness. [[Instalación y validación#Instalación en un comando]]
+- [x] Ejecutar los instaladores públicos en proyectos temporales y registrar los archivos que instala cada harness. [[Instalación y validación#Validación desde las URLs públicas]]
 - [ ] Validar en Windows nativo el comando de PowerShell, incluida la preparación temporal de `uv` y la vista previa. [[Instalación y validación#Evidencia registrada]]
 - [ ] Documentar el adaptador de Claude Code cuando estén comprobados el arranque, las rutas de instalación y la delegación. [[Arquitectura]]
 - [x] Registrar una delegación con un modelo en un proyecto de prueba. OpenCode delegó al `tester` por nombre y recibió el resultado del validador con código `0`. [[Instalación y validación#Delegación de arranque en OpenCode]]
