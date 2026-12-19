@@ -17,7 +17,7 @@ La v46 manual se completó y sirvió de base para este proyecto instalable. [[Hi
 ## Estado del repositorio
 
 - **Remoto**. La rama `main` está protegida. Los commits de distribución se subieron a `release/initial-orchestrator` y están en revisión en el [PR #1 a main](https://github.com/vadidlava/Orquestator-MultiAgents/pull/1).
-- **`main` local**. Está en `f774a0b`, cinco commits por delante de la referencia local `origin/main`. Contiene la CLI, los instaladores y el README público. Las configuraciones activas de Codex y OpenCode quedan fuera de la distribución.
+- **`main` local**. Está en `d64d0cd`, cinco commits por delante de la referencia local `origin/main`. Contiene la CLI, los instaladores y el README público. Las configuraciones activas de Codex y OpenCode quedan fuera de la distribución.
 - **`develop`**. Reúne la guía de contribución, las pruebas, la bóveda y el material histórico. Usa `git status --short --branch` para ver el estado de una copia de trabajo al retomar.
 
 ## Instalación y validación

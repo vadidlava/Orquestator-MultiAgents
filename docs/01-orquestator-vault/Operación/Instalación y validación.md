@@ -25,7 +25,7 @@ irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/ins
 ```
 
 > [!info] Disponibilidad desde GitHub
-> Estos comandos descargan los scripts de `main`. La comprobación desde las URLs públicas queda pendiente de publicar la rama con el cambio `f774a0b`. Para validar cambios antes de publicar, usa [[#Pruebas desde el código fuente]].
+> Estos comandos descargan los scripts de `main`. La comprobación desde las URLs públicas queda pendiente de publicar la rama con el cambio `d64d0cd`. Para validar cambios antes de publicar, usa [[#Pruebas desde el código fuente]].
 
 Después de instalar, abre una sesión nueva de Codex en el proyecto y acepta la confianza si se solicita. En OpenCode, abre el proyecto y selecciona `orchestrator` como agente principal.
 
@@ -83,15 +83,15 @@ Usa un proyecto temporal por harness. Cuando dos adaptadores escriben plantillas
 
 ## Evidencia registrada
 
-- Pasaron las 14 pruebas automatizadas del cambio `f774a0b`. En macOS se probó la selección interactiva por tubería en ambos scripts con el paquete de `main` local. El script de shell instaló Codex y PowerShell instaló OpenCode. La vista previa en PowerShell se comprobó en un directorio temporal separado.
+- Pasaron las 14 pruebas automatizadas del cambio `d64d0cd`. En macOS se probó la selección interactiva por tubería en ambos scripts con el paquete de `main` local. El script de shell instaló Codex y PowerShell instaló OpenCode. La vista previa en PowerShell se comprobó en un directorio temporal separado.
 - En pruebas del paquete anterior, Codex incluyó las instrucciones instaladas en su entrada de arranque y OpenCode descubrió los agentes generados.
 - Los pendientes de publicación, Windows nativo y delegación con un modelo se registran en [[Bandeja de entrada#Pendientes conocidos]].
 
 ### Verificación del 19 de diciembre de 2026
 
 - En `develop` pasaron las 14 pruebas. El validador de sistema de trabajo aceptó `plan-section0-pass.md` y rechazó `plan-section0-no-link-fail.md` con el mensaje esperado por falta de enlace al cambio activo.
-- En dos proyectos temporales, cada ZIP anunció 161 cambios en vista previa, aplicó los 161 y reportó cero cambios al reinstalar. El código de ejecución y empaquetado coincide con `main` local en `f774a0b`.
-- En macOS, `install.sh` para Codex e `install.ps1` para OpenCode completaron la vista previa, la instalación y la reinstalación con cero cambios. Se usó `uv` con un espejo local de `main` en `f774a0b`, en destinos temporales con espacios en el nombre.
+- En dos proyectos temporales, cada ZIP anunció 161 cambios en vista previa, aplicó los 161 y reportó cero cambios al reinstalar. El código de ejecución y empaquetado coincide con `main` local en `d64d0cd`.
+- En macOS, `install.sh` para Codex e `install.ps1` para OpenCode completaron la vista previa, la instalación y la reinstalación con cero cambios. Se usó `uv` con un espejo local de `main` en `d64d0cd`, en destinos temporales con espacios en el nombre.
 - Las URLs públicas de `install.sh` e `install.ps1` respondieron HTTP 404. GitHub mostraba una única rama protegida `main`, en `93186e7`, sin los instaladores. El flujo público queda pendiente de publicar la rama.
 - La validación de PowerShell en Windows nativo sigue pendiente. El inventario de UTM del equipo de prueba no ofrecía una máquina de Windows.
 
