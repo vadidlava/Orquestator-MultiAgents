@@ -1,15 +1,15 @@
 # Orquestator MultiAgents
 
-Instala un orquestador multiagente en tus proyectos de **Codex** y **OpenCode**.
-El orquestador planifica el trabajo, lo asigna a roles especializados y reúne la
-evidencia de implementación, pruebas y revisión. Cada harness ejecuta los
-agentes con sus propias herramientas y permisos.
+Orquestador multiagente para proyectos de **Codex** y **OpenCode**. Coordina la
+planificación, la implementación, las pruebas y la revisión mediante agentes
+especializados. Cada harness ejecuta esos agentes con sus propias herramientas
+y permisos.
 
-## Instalar en un comando
+## Inicio rápido
 
-Ejecuta el comando de tu sistema desde la raíz del proyecto destino. Los
-scripts requieren Git y reutilizan `uv` si ya está disponible. Si falta,
-preparan una copia temporal.
+Necesitas **Git en el PATH**, acceso a GitHub y el harness que vas a usar.
+Ejecuta el comando de tu sistema desde la raíz del proyecto destino.
+Los scripts reutilizan `uv` si está instalado o preparan una copia temporal.
 
 ### Linux y macOS
 
@@ -17,17 +17,17 @@ preparan una copia temporal.
 curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex
 ```
 
-Usa `--harness opencode` para OpenCode. Añade `--dry-run` para ver los cambios
-previstos o `--target /ruta/al/proyecto` para elegir otro directorio.
-
 ### Windows
 
 ```powershell
 & ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1' -UseBasicParsing))) -Harness codex
 ```
 
-Usa `-Harness opencode` para OpenCode. Añade `-DryRun` para ver los cambios
-previstos o `-Target 'C:\ruta\al\proyecto'` para elegir otro directorio.
+| Acción | Linux y macOS | Windows |
+| --- | --- | --- |
+| Instalar para OpenCode | `--harness opencode` | `-Harness opencode` |
+| Ver los cambios previstos | `--dry-run` | `-DryRun` |
+| Elegir otro directorio | `--target /ruta/al/proyecto` | `-Target 'C:\ruta\al\proyecto'` |
 
 ### Abrir el proyecto y actualizar
 
@@ -38,22 +38,35 @@ previstos o `-Target 'C:\ruta\al\proyecto'` para elegir otro directorio.
 Para actualizar, repite el mismo comando. El instalador actualiza los archivos
 administrados que siguen intactos y reporta los conflictos con ediciones locales.
 
-## Arquitectura y código fuente
+## Qué incluye
 
-La CLI usa una definición compartida y aplica el adaptador del harness elegido.
-El mismo generador produce los archivos que se instalan en el proyecto destino.
+- Un equipo base con roles de arquitectura, liderazgo técnico, implementación,
+  pruebas y revisión bajo la coordinación del orquestador.
+- Skills, validadores y plantillas para planificar tareas, comprobar evidencia y
+  recuperar el contexto entre sesiones.
+- Instalación y actualización por proyecto con registro de los archivos
+  administrados en `.orquestator/`.
 
-- [`src/core/`](src/core/) reúne roles, skills, validadores y plantillas compartidas.
-- [`src/adapters/`](src/adapters/) contiene el arranque y la configuración de cada harness.
-- [`src/cli.py`](src/cli.py) define `orquestator init` y [`src/install.py`](src/install.py)
-  aplica la instalación y registra los archivos administrados.
+## Arquitectura y estructura
 
-## Documentación y contribuciones
+El generador combina las definiciones compartidas con el adaptador elegido y
+produce los archivos que se instalan en el proyecto destino. La CLI y el
+generador usan la biblioteca estándar de Python. Los scripts de arranque usan
+POSIX shell y PowerShell.
 
-`main` contiene la CLI y los archivos necesarios para distribuir el proyecto.
-En `develop` están la guía de contribución, las pruebas y la bóveda de Obsidian
-en `docs/01-orquestator-vault/`. Consulta allí cómo probar cambios locales,
-generar los ZIP y revisar las decisiones de arquitectura.
+| Ruta | Contenido |
+| --- | --- |
+| [`src/core/`](src/core/) | Roles, skills, validadores y plantillas compartidas. |
+| [`src/adapters/`](src/adapters/) | Arranque, roles y configuración por harness. |
+| [`src/cli.py`](src/cli.py) y [`src/install.py`](src/install.py) | Comando `orquestator init` e instalación en el proyecto destino. |
+| [`src/build.py`](src/build.py) | Renderizado de definiciones y generación de ZIP. |
+
+## Desarrollo y contribuciones
+
+`main` contiene la CLI y los instaladores que se distribuyen. En `develop` están
+la guía de contribución, las pruebas de `unittest` y la bóveda de Obsidian.
+Abre la nota de instalación y validación en la bóveda para consultar los
+comandos de desarrollo y los procedimientos para ZIP.
 
 ## Licencia
 
