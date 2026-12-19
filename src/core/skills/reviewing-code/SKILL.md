@@ -1,6 +1,6 @@
 ---
 name: reviewing-code
-description: Reviews a code diff against the plan's acceptance criteria, the tester's evidence and the project's detected conventions, and reports findings by severity with file:line evidence, without editing files. Use when a reviewer must review a finished diff, after the tester reports, or when asked whether a change is ready. Triggers: review the diff, code review, quality review. Do not use for writing or fixing code, for architecture decisions, or for re-running the build or test suite.
+description: "Reviews a code diff against the plan's acceptance criteria, the tester's evidence and the project's detected conventions, and reports findings by severity with file:line evidence, without editing files. Use when a reviewer must review a finished diff, after the tester reports, or when asked whether a change is ready. Triggers: review the diff, code review, quality review. Do not use for writing or fixing code, for architecture decisions, or for re-running the build or test suite."
 ---
 
 # Reviewing code

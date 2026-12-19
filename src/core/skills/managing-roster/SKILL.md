@@ -1,6 +1,6 @@
 ---
 name: managing-roster
-description: Creates, modifies or deletes subagent definitions for a project, with the user's approval, reading each created definition back against its approved proposal and re-crossing the workflow against the roster. Use when a task needs a specialist the roster does not cover, when an agent no longer fits, or when one is dead or overlapping. Triggers: create a subagent, modify an agent, delete an agent, new role. Do not use for ordinary delegation, for evaluating the roster, or for changing the orchestrator's own permissions without approval.
+description: "Creates, modifies or deletes subagent definitions for a project, with the user's approval, reading each created definition back against its approved proposal and re-crossing the workflow against the roster. Use when a task needs a specialist the roster does not cover, when an agent no longer fits, or when one is dead or overlapping. Triggers: create a subagent, modify an agent, delete an agent, new role. Do not use for ordinary delegation, for evaluating the roster, or for changing the orchestrator's own permissions without approval."
 ---
 
 # Managing-roster
@@ -31,7 +31,8 @@ mid-task.
    agent another workflow still invokes without explicit user confirmation.
 3. **Create or modify the file.** One agent per file, in the harness's agent
    directory (`.opencode/agents/<name>.md` in OpenCode,
-   `.codex/agents/<name>.toml` in Codex CLI). A modification edits the existing
+   `.codex/agents/<name>.toml` in Codex CLI, or `.claude/agents/<name>.md` in
+   Claude Code). A modification edits the existing
    file instead of duplicating it under a new name. Announce what changed and
    why before applying it, so the roster stays auditable in git.
 4. **Read the created definition back against its approved proposal — before

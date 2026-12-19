@@ -1,6 +1,6 @@
 ---
 name: briefing
-description: Write a delegation brief a subagent can execute as written. Load before writing any delegation brief: read the pieces first, contrast sources with code winning over docs, cite the design, cite only current state, name third-party components and their docs, quote the user's original request verbatim before the 7 elements, keep at most 6 verifiable items, and validate the brief through the tester before launching it. Also declares the closed class of pre-authorized pre-flight delegations (fixed brief) that bootstrap validation without going through it.
+description: "Write a delegation brief a subagent can execute as written. Load before writing any delegation brief: read the pieces first, contrast sources with code winning over docs, cite the design, cite only current state, name third-party components and their docs, quote the user's original request verbatim before the 7 elements, keep at most 6 verifiable items, and validate the brief through the tester before launching it. Also declares the closed class of pre-authorized pre-flight delegations (fixed brief) that bootstrap validation without going through it."
 ---
 
 # Briefing

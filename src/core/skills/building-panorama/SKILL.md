@@ -1,6 +1,6 @@
 ---
 name: building-panorama
-description: Builds the complete panorama of a project (requirements, architecture, database, specifications, code, permissions) and validates development against it, issuing an explicit green light or a declared-scope green light recorded with evidence. Use before any code is delegated, when the architect must sign off, or when a new area re-opens the panorama. Triggers: panorama, green light, sign-off, declared scope. Do not use for writing or fixing code, for reviewing a finished diff, or for deciding architecture alone without the user.
+description: "Builds the complete panorama of a project (requirements, architecture, database, specifications, code, permissions) and validates development against it, issuing an explicit green light or a declared-scope green light recorded with evidence. Use before any code is delegated, when the architect must sign off, or when a new area re-opens the panorama. Triggers: panorama, green light, sign-off, declared scope. Do not use for writing or fixing code, for reviewing a finished diff, or for deciding architecture alone without the user."
 ---
 
 # Building panorama
