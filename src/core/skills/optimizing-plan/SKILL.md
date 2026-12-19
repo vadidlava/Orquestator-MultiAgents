@@ -1,6 +1,6 @@
 ---
 name: optimizing-plan
-description: Archives closed/superseded PLAN.md rows verbatim into the cumulative docs/PLAN-ARCHIVE.md under a user-approved manifest, thinning PLAN.md without losing history. User-invoked only: load only when the user explicitly runs or asks for the optimize-plan command; never start it on your own, never as part of another task. Above the per-project line threshold you may suggest it, nothing more.
+description: "Archives closed/superseded PLAN.md rows verbatim into the cumulative docs/PLAN-ARCHIVE.md under a user-approved manifest, thinning PLAN.md without losing history. User-invoked only: load only when the user explicitly runs or asks for the optimize-plan command; never start it on your own, never as part of another task. Above the per-project line threshold you may suggest it, nothing more."
 ---
 
 # Optimizing-plan

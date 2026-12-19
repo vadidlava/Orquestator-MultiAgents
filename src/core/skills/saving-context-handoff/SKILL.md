@@ -1,6 +1,6 @@
 ---
 name: saving-context-handoff
-description: Writes the single current HANDOFF.md next to PLAN.md so a new conversation can resume without replanning — verbatim request, §0/§10 state, decisions with pointers, roster, green light, blockers, evidence, what not to do. User-invoked only: load only when the user explicitly runs or asks for the save-handoff command; never write or refresh a handoff on your own.
+description: "Writes the single current HANDOFF.md next to PLAN.md so a new conversation can resume without replanning — verbatim request, §0/§10 state, decisions with pointers, roster, green light, blockers, evidence, what not to do. User-invoked only: load only when the user explicitly runs or asks for the save-handoff command; never write or refresh a handoff on your own."
 ---
 
 # Saving-context-handoff

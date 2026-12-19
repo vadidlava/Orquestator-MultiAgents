@@ -1,6 +1,6 @@
 ---
 name: escalating-fronts
-description: Escalates a Tier 2/3 multi-front task to sub-orchestrators, one per independent front, when all four triggers hold, and closes the escalation recording whether it paid off. Use only for Tier 2/3 tasks with 3 or more independent, disjoint fronts that exceed the principal's capacity to synthesise and re-verify, when the cost is justified in writing. Triggers: escalate, multi-front, sub-orchestrator, 3+ fronts. Do not use for single-front tasks, for ordinary delegation, for a large project alone, or as a standing role.
+description: "Escalates a Tier 2/3 multi-front task to sub-orchestrators, one per independent front, when all four triggers hold, and closes the escalation recording whether it paid off. Use only for Tier 2/3 tasks with 3 or more independent, disjoint fronts that exceed the principal's capacity to synthesise and re-verify, when the cost is justified in writing. Triggers: escalate, multi-front, sub-orchestrator, 3+ fronts. Do not use for single-front tasks, for ordinary delegation, for a large project alone, or as a standing role."
 ---
 
 # Escalating-fronts

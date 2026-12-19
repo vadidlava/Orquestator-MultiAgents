@@ -1,6 +1,6 @@
 ---
 name: designing-workflow
-description: Adopts a work type's existing workflow, or proposes and co-designs one with the user when that type has none, and validates a workflow (mechanically and in content) before it rules. Use when a work type has no agreed workflow yet, when proposing a workflow, and when a workflow must be validated before it governs. Triggers: propose a workflow, co-design the workflow, adopt the workflow, validate the workflow, workflow ready to rule. Do not use for detecting the work-definition system or recording section 0 (that is detecting-work-system), for planning a task, or for changing an already agreed workflow without the user's approval.
+description: "Adopts a work type's existing workflow, or proposes and co-designs one with the user when that type has none, and validates a workflow (mechanically and in content) before it rules. Use when a work type has no agreed workflow yet, when proposing a workflow, and when a workflow must be validated before it governs. Triggers: propose a workflow, co-design the workflow, adopt the workflow, validate the workflow, workflow ready to rule. Do not use for detecting the work-definition system or recording section 0 (that is detecting-work-system), for planning a task, or for changing an already agreed workflow without the user's approval."
 ---
 
 # Designing workflow

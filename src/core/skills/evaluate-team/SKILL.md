@@ -1,6 +1,6 @@
 ---
 name: evaluate-team
-description: Evaluate the subagent roster before delegating and on a schedule. Load on first contact with a project, before any delegation, and at every periodic evaluation: confirm the listing, read every agent definition in full, check effective tool availability and effective permissions, measure the always-loaded instruction file, record a verdict per agent — applying or explicitly deferring every improve verdict —, cross-check the roster in the consistency matrix against the closed use-point list, assign the team and workflow stage owners, assess the generatable roles, and record it all, with the trigger event, in PLAN.md section 9.
+description: "Evaluate the subagent roster before delegating and on a schedule. Load on first contact with a project, before any delegation, and at every periodic evaluation: confirm the listing, read every agent definition in full, check effective tool availability and effective permissions, measure the always-loaded instruction file, record a verdict per agent — applying or explicitly deferring every improve verdict —, cross-check the roster in the consistency matrix against the closed use-point list, assign the team and workflow stage owners, assess the generatable roles, and record it all, with the trigger event, in PLAN.md section 9."
 ---
 
 # Evaluate-team

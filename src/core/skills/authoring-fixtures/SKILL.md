@@ -1,6 +1,6 @@
 ---
 name: authoring-fixtures
-description: Authors test fixtures for a skill's or workflow's validator, one fixture per new rule or case, each varying exactly one thing from a passing case, and records its expected outcome in the self-test manifest. Use when a new validator rule or case needs a fixture, or when the coder repeatedly fails at authoring fixtures. Triggers: new fixture, test fixture, self-test manifest. Do not use for writing the rule, the skill prose, the workflow definition or the validator's code, and never change the validator to make a fixture pass.
+description: "Authors test fixtures for a skill's or workflow's validator, one fixture per new rule or case, each varying exactly one thing from a passing case, and records its expected outcome in the self-test manifest. Use when a new validator rule or case needs a fixture, or when the coder repeatedly fails at authoring fixtures. Triggers: new fixture, test fixture, self-test manifest. Do not use for writing the rule, the skill prose, the workflow definition or the validator's code, and never change the validator to make a fixture pass."
 ---
 
 # Authoring-fixtures

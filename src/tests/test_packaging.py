@@ -1,14 +1,14 @@
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-
 SOURCE = Path(__file__).resolve().parents[1]
+HARNESSES = ("codex", "opencode", "claude-code")
 
 
 def run_python(script, *args):
@@ -51,44 +51,82 @@ class PackagingTests(unittest.TestCase):
         if apply:
             args.append("--apply")
         result = run_python(package / "install.py", *args)
-        self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+        self.assertEqual(
+            result.returncode, expected_exit, result.stdout + result.stderr
+        )
         return result
 
     def test_build_is_reproducible(self):
         result = run_python(SOURCE / "build.py", "--out", self.workspace)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for harness in ("codex", "opencode"):
+        for harness in HARNESSES:
             original = self.archive(harness)
-            self.assertEqual(original.read_bytes(), (self.workspace / original.name).read_bytes())
+            self.assertEqual(
+                original.read_bytes(), (self.workspace / original.name).read_bytes()
+            )
             with ZipFile(original) as archive:
                 self.assertNotIn("VERSION", archive.namelist())
-                self.assertEqual(json.loads(archive.read("bundle.json")), {"harness": harness})
+                self.assertEqual(
+                    json.loads(archive.read("bundle.json")), {"harness": harness}
+                )
 
     def test_cli_init_installs_the_same_files_as_each_zip(self):
-        for harness in ("codex", "opencode"):
+        for harness in HARNESSES:
             with self.subTest(harness=harness):
                 project = self.target / harness
                 project.mkdir()
-                command = [sys.executable, "-B", "-m", "src.cli", "init", "--harness", harness]
+                command = [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "src.cli",
+                    "init",
+                    "--harness",
+                    harness,
+                ]
                 environment = {**os.environ, "PYTHONPATH": str(SOURCE.parent)}
 
                 preview = subprocess.run(
-                    [*command, "--dry-run"], cwd=project, env=environment, capture_output=True, text=True,
+                    [*command, "--dry-run"],
+                    cwd=project,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
                 )
                 self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
                 self.assertIn("planned", preview.stdout)
                 self.assertEqual(list(project.iterdir()), [])
 
-                installed = subprocess.run(command, cwd=project, env=environment, capture_output=True, text=True)
-                self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+                installed = subprocess.run(
+                    command,
+                    cwd=project,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(
+                    installed.returncode, 0, installed.stdout + installed.stderr
+                )
                 with ZipFile(self.archive(harness)) as archive:
                     for name in archive.namelist():
                         if name.startswith("payload/"):
-                            self.assertEqual((project / name[8:]).read_bytes(), archive.read(name), name)
+                            self.assertEqual(
+                                (project / name[8:]).read_bytes(),
+                                archive.read(name),
+                                name,
+                            )
                 self.assertEqual((project / "AGENTS.md").is_file(), harness == "codex")
 
-                repeated = subprocess.run(command, cwd=project, env=environment, capture_output=True, text=True)
-                self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
+                repeated = subprocess.run(
+                    command,
+                    cwd=project,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(
+                    repeated.returncode, 0, repeated.stdout + repeated.stderr
+                )
                 self.assertIn("0 file change(s)", repeated.stdout)
 
     def test_codex_preserves_project_files_and_can_upgrade(self):
@@ -116,19 +154,29 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(config_file.read_bytes(), config)
         self.assertIn("0 file change(s)", self.install(package, apply=True).stdout)
 
-        new_rules = installed_rules + b"\r\nFollow the existing local review policy.\r\n"
+        new_rules = (
+            installed_rules + b"\r\nFollow the existing local review policy.\r\n"
+        )
         agents_file.write_bytes(new_rules)
         relative_prompt = Path(".codex/orchestrator.md")
         bundled_prompt = package / "payload" / relative_prompt
-        bundled_prompt.write_bytes(bundled_prompt.read_bytes() + b"\nUpdated packaging fixture.\n")
+        bundled_prompt.write_bytes(
+            bundled_prompt.read_bytes() + b"\nUpdated packaging fixture.\n"
+        )
         startup_file = package / "startup.md"
-        startup_file.write_bytes(startup_file.read_bytes() + b"\nUpdated startup fixture.\n")
+        startup_file.write_bytes(
+            startup_file.read_bytes() + b"\nUpdated startup fixture.\n"
+        )
 
         self.install(package, apply=True)
-        self.assertEqual((self.target / relative_prompt).read_bytes(), bundled_prompt.read_bytes())
+        self.assertEqual(
+            (self.target / relative_prompt).read_bytes(), bundled_prompt.read_bytes()
+        )
         upgraded_rules = agents_file.read_bytes()
         self.assertTrue(upgraded_rules.startswith(rules))
-        self.assertTrue(upgraded_rules.endswith(b"\r\nFollow the existing local review policy.\r\n"))
+        self.assertTrue(
+            upgraded_rules.endswith(b"\r\nFollow the existing local review policy.\r\n")
+        )
         self.assertIn(b"Updated startup fixture.", upgraded_rules)
         self.assertEqual(upgraded_rules.count(b"<!-- orquestator:codex:start -->"), 1)
         self.assertEqual(config_file.read_bytes(), config)
@@ -168,14 +216,21 @@ class PackagingTests(unittest.TestCase):
             self.assertIn("You are the ARCHITECTURE SPECIALIST", text)
             self.assertNotIn("{{role_preamble}}", text)
             self.assertNotIn("{{skill_loading}}", text)
-        self.assertIn("Read .agents/skills/building-panorama/SKILL.md", codex.read_text(encoding="utf-8"))
-        self.assertIn("Load the building-panorama skill", opencode.read_text(encoding="utf-8"))
+        self.assertIn(
+            "Read .agents/skills/building-panorama/SKILL.md",
+            codex.read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            "Load the building-panorama skill", opencode.read_text(encoding="utf-8")
+        )
 
     def test_locally_edited_startup_block_is_preserved(self):
         package = self.extract("codex")
         self.install(package, apply=True)
         agents_file = self.target / "AGENTS.md"
-        edited = agents_file.read_bytes().replace(b"## Orquestator MultiAgents", b"## Local startup policy")
+        edited = agents_file.read_bytes().replace(
+            b"## Orquestator MultiAgents", b"## Local startup policy"
+        )
         agents_file.write_bytes(edited)
 
         result = self.install(package, apply=True, expected_exit=1)
@@ -203,26 +258,109 @@ class PackagingTests(unittest.TestCase):
         package = self.extract("opencode")
         self.install(package, apply=True)
 
-        agent = (self.target / ".opencode/agents/orchestrator.md").read_text(encoding="utf-8")
+        agent = (self.target / ".opencode/agents/orchestrator.md").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("mode: primary", agent)
         self.assertNotIn("<cloud-model-id>", agent)
         self.assertFalse((self.target / "AGENTS.md").exists())
         for agent_path in (self.target / ".opencode/agents").glob("*.md"):
             description = agent_path.read_text(encoding="utf-8").splitlines()[1]
-            self.assertIsInstance(json.loads(description.removeprefix("description: ")), str)
+            self.assertIsInstance(
+                json.loads(description.removeprefix("description: ")), str
+            )
         for skill in ("optimizing-plan", "saving-context-handoff"):
-            self.assertTrue((self.target / ".opencode/commands" / f"{skill}.md").is_file())
-            text = (self.target / ".agents/skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            self.assertTrue(
+                (self.target / ".opencode/commands" / f"{skill}.md").is_file()
+            )
+            text = (self.target / ".agents/skills" / skill / "SKILL.md").read_text(
+                encoding="utf-8"
+            )
             self.assertIn("disable-model-invocation: true", text)
 
     def test_packaged_validator_retains_its_fixtures(self):
-        for harness in ("codex", "opencode"):
+        for harness in HARNESSES:
             package = self.extract(harness)
-            skill = package / "payload/.agents/skills/detecting-work-system/scripts"
-            for name, exit_code in (("plan-section0-pass.md", 0), ("plan-section0-no-link-fail.md", 1)):
+            skill_root = (
+                ".claude/skills" if harness == "claude-code" else ".agents/skills"
+            )
+            skill = package / "payload" / skill_root / "detecting-work-system/scripts"
+            for name, exit_code in (
+                ("plan-section0-pass.md", 0),
+                ("plan-section0-no-link-fail.md", 1),
+            ):
                 with self.subTest(harness=harness, fixture=name):
-                    result = run_python(skill / "check-work-system.py", skill / "fixtures" / name)
-                    self.assertEqual(result.returncode, exit_code, result.stdout + result.stderr)
+                    result = run_python(
+                        skill / "check-work-system.py", skill / "fixtures" / name
+                    )
+                    self.assertEqual(
+                        result.returncode, exit_code, result.stdout + result.stderr
+                    )
+
+    def test_claude_code_installs_native_agents_and_manual_skills(self):
+        package = self.extract("claude-code")
+        local_instructions = self.target / "CLAUDE.md"
+        local_instructions.write_text("# Project instructions\n", encoding="utf-8")
+        settings = self.target / ".claude/settings.json"
+        settings.parent.mkdir()
+        settings.write_text('{"agent": "local-agent"}\n', encoding="utf-8")
+
+        self.install(package, apply=True)
+        self.assertIn("0 file change(s)", self.install(package, apply=True).stdout)
+        self.assertEqual(
+            local_instructions.read_text(encoding="utf-8"), "# Project instructions\n"
+        )
+        self.assertEqual(
+            settings.read_text(encoding="utf-8"), '{"agent": "local-agent"}\n'
+        )
+        self.assertFalse((self.target / ".agents").exists())
+
+        agents = {
+            path.stem: path.read_text(encoding="utf-8")
+            for path in (settings.parent / "agents").glob("*.md")
+        }
+        self.assertEqual(
+            set(agents),
+            {
+                "orchestrator",
+                "architect",
+                "coder",
+                "reviewer",
+                "technical-lead",
+                "tester",
+            },
+        )
+        for name, text in agents.items():
+            with self.subTest(agent=name):
+                self.assertTrue(text.startswith(f"---\nname: {name}\n"))
+                self.assertIn("model: inherit", text)
+                self.assertNotIn("{{", text)
+        self.assertIn("subagent_type", agents["orchestrator"])
+        self.assertIn("`Explore` subagents", agents["orchestrator"])
+        self.assertIn(".claude/agents/", agents["orchestrator"])
+        self.assertNotIn(".opencode/", agents["orchestrator"])
+        self.assertIn("tools: Read, Glob, Grep, Bash, PowerShell", agents["tester"])
+
+        skills = list((settings.parent / "skills").glob("*/SKILL.md"))
+        self.assertEqual(len(skills), 13)
+        for skill in skills:
+            with self.subTest(skill=skill.parent.name):
+                frontmatter = skill.read_text(encoding="utf-8").split("---\n", 2)[1]
+                manual = skill.parent.name in (
+                    "optimizing-plan",
+                    "saving-context-handoff",
+                )
+                self.assertEqual(
+                    "disable-model-invocation: true" in frontmatter, manual
+                )
+                description = next(
+                    line
+                    for line in frontmatter.splitlines()
+                    if line.startswith("description: ")
+                )
+                self.assertIsInstance(
+                    json.loads(description.removeprefix("description: ")), str
+                )
 
     def test_plan_first_contact_requires_a_date(self):
         scripts = self.extract("codex") / "payload/.agents/skills/verify-report/scripts"
@@ -232,7 +370,12 @@ class PackagingTests(unittest.TestCase):
 
         undated = self.workspace / "undated-plan.md"
         contents = plan.read_text(encoding="utf-8")
-        undated.write_text(contents.replace("First contact: 2026-12-08 11:15", "First contact: recorded"), encoding="utf-8")
+        undated.write_text(
+            contents.replace(
+                "First contact: 2026-12-08 11:15", "First contact: recorded"
+            ),
+            encoding="utf-8",
+        )
         result = run_python(scripts / "validate-report.py", "self-conformance", undated)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("C10", result.stdout)

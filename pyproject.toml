@@ -16,7 +16,15 @@ orquestator = "orquestator.cli:main"
 source = "vcs"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["src/__init__.py", "src/cli.py", "src/build.py", "src/install.py", "src/core", "src/adapters"]
+only-include = [
+  "src/__init__.py",
+  "src/cli.py",
+  "src/build.py",
+  "src/adapters",
+  "src/bundles",
+  "src/core",
+  "src/installer",
+]
 exclude = ["**/__pycache__", "*.pyc"]
 
 [tool.hatch.build.targets.wheel.sources]
