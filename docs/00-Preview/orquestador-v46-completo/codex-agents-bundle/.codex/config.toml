@@ -1,0 +1,6 @@
+# Codex CLI — project config for the orchestrator bundle (v38)
+# Only the current multi-agent key: the default depth limit (1) is
+# correct for this shape — the main session is depth 0, workers depth 1,
+# workers never spawn — so no depth setting belongs here.
+[agents]
+max_concurrent_threads_per_session = 6
