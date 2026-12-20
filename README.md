@@ -26,13 +26,29 @@ Choose a harness when prompted. Run the same command to update. The installer re
 | Codex | Open a new Codex session from the project root. |
 | Claude Code | Run `claude --agent orchestrator` from the project root. |
 
+## What gets installed
+
+| Harness | Agents and configuration | Skills and commands |
+| --- | --- | --- |
+| OpenCode | `.opencode/agents/` | `.agents/skills/` and `.opencode/commands/` |
+| Codex | `.codex/agents/`, `.codex/orchestrator.md`, and default `.codex/config.toml` | `.agents/skills/` with command metadata in `agents/openai.yaml` |
+| Claude Code | `.claude/agents/` | `.claude/skills/` with user-invoked commands |
+
+All three install project, plan, workflow, and evaluation templates in `templates/` and an installation manifest in `.orquestator/`. Codex also adds a startup block to the active `AGENTS.md` or `AGENTS.override.md`.
+
+Use `/optimizing-plan` and `/saving-context-handoff` in OpenCode and Claude Code, or `$optimizing-plan` and `$saving-context-handoff` in Codex.
+
+## Architecture
+
+![The orchestrator uses shared skills, delegates work to specialists in the selected harness, and records task state in PLAN.md.](assets/orchestrator-architecture.svg)
+
 ## Build and test
 
 From `develop`, use Python 3.9 or later to generate the ZIP packages and run the tests.
 
 ```sh
-python3 src/build.py
-python3 -B -m unittest discover -s src/tests
+python3 scripts/build.py
+python3 -B -m unittest discover -s scripts/tests
 ```
 
 Preview options and ZIP installation are covered in the [installation guide](https://github.com/vadidlava/Orquestator-MultiAgents/blob/develop/docs/01-orquestator-vault/Operations/Installation%20and%20Validation.md).
