@@ -17,19 +17,21 @@ source = "vcs"
 
 [tool.hatch.build.targets.wheel]
 only-include = [
-  "src/__init__.py",
-  "src/cli.py",
-  "src/build.py",
+  "scripts/__init__.py",
+  "scripts/cli.py",
+  "scripts/build.py",
+  "scripts/bundles",
+  "scripts/installer",
+  "scripts/validators",
   "src/adapters",
-  "src/bundles",
   "src/core",
-  "src/installer",
 ]
 exclude = ["**/__pycache__", "*.pyc"]
 
 [tool.hatch.build.targets.wheel.sources]
+"scripts" = "orquestator"
 "src" = "orquestator"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/README.md", "/LICENSE", "/pyproject.toml"]
-exclude = ["/src/tests", "**/__pycache__", "*.pyc"]
+include = ["/scripts", "/src", "/install.sh", "/install.ps1", "/README.md", "/LICENSE", "/pyproject.toml"]
+exclude = ["/scripts/tests", "**/__pycache__", "*.pyc"]
