@@ -6,7 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-SOURCE_URL = "git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main"
+REPOSITORY_URL = "https://github.com/vadidlava/Orquestator-MultiAgents"
+SOURCE_URL = f"git+{REPOSITORY_URL}.git@refs/tags/v0.2.0"
 RUNNER = '#!/bin/sh\nprintf "%s\\n" "$@" > "$ORQUESTATOR_TEST_ARGUMENTS"\nexit "${ORQUESTATOR_TEST_STATUS:-0}"\n'
 
 
@@ -26,6 +27,16 @@ class ShellLauncherTests(unittest.TestCase):
             "ORQUESTATOR_TEST_ARGUMENTS": str(self.arguments),
         }
         self.write_executable(self.bin / "git", "#!/bin/sh\nexit 0\n")
+        (self.bin / "grep").symlink_to(shutil.which("grep"))
+        self.write_executable(
+            self.bin / "curl",
+            f"""#!/bin/sh
+set -eu
+for argument do endpoint=$argument; done
+test "$endpoint" = '{REPOSITORY_URL}/releases/latest'
+printf '%s\\n' "${{ORQUESTATOR_TEST_REDIRECT-{REPOSITORY_URL}/releases/tag/v0.2.0}}"
+""",
+        )
 
     def write_executable(self, path, contents):
         path.write_text(contents, encoding="utf-8")
@@ -64,6 +75,33 @@ class ShellLauncherTests(unittest.TestCase):
                             ],
                         )
                 runner.unlink()
+
+    def test_pinned_release_skips_lookup_and_rejects_invalid_tags(self):
+        self.write_executable(self.bin / "uvx", RUNNER)
+        self.write_executable(self.bin / "curl", "#!/bin/sh\nexit 99\n")
+
+        result = self.launch("--harness", "opencode", "--release", "v0.1.0")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        self.assertIn(f"git+{REPOSITORY_URL}.git@refs/tags/v0.1.0", arguments)
+        self.arguments.unlink()
+
+        for tag in ("main", "v0.1.0-rc1", "v0.1.0\nmain", ""):
+            with self.subTest(tag=tag):
+                result = self.launch("--harness", "opencode", f"--release={tag}")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertFalse(self.arguments.exists())
+
+    def test_missing_release_does_not_install_from_a_branch(self):
+        self.write_executable(self.bin / "uvx", RUNNER)
+        self.environment["ORQUESTATOR_TEST_REDIRECT"] = f"{REPOSITORY_URL}/releases"
+
+        result = self.launch("--harness", "codex")
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Could not resolve a stable GitHub release", result.stderr)
+        self.assertFalse(self.arguments.exists())
 
     def test_target_option_stops_before_uv_runs(self):
         self.write_executable(self.bin / "uvx", RUNNER)
@@ -129,7 +167,7 @@ cat "$ORQUESTATOR_TEST_BOOTSTRAP" > "$2"
             }
         )
 
-        result = self.launch("--harness", "codex")
+        result = self.launch("--harness", "codex", "--release=v0.2.0")
 
         self.assertEqual(result.returncode, 17, result.stderr)
         self.assertIn("Preparing a temporary copy of uv", result.stderr)
@@ -146,6 +184,55 @@ POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 
 @unittest.skipUnless(POWERSHELL, "Requires PowerShell")
 class PowerShellLauncherTests(unittest.TestCase):
+    def test_forwards_latest_and_pinned_release_tags(self):
+        command = """
+function Invoke-RestMethod {
+    param($Uri, [switch] $UseBasicParsing, $TimeoutSec)
+    if ($env:ORQUESTATOR_TEST_RELEASE -or
+        $Uri -ne 'https://api.github.com/repos/vadidlava/Orquestator-MultiAgents/releases/latest') {
+        throw 'Unexpected release lookup'
+    }
+    [pscustomobject] @{ tag_name = 'v0.2.0' }
+}
+function Get-Command {
+    param($Name, $CommandType, $ErrorAction)
+    if ($Name -eq 'git') { return $true }
+    if ($Name -eq 'uvx') {
+        [pscustomobject] @{ Source = {
+            $global:LASTEXITCODE = 0
+            $args
+        } }
+    }
+}
+$options = @{}
+if ($env:ORQUESTATOR_TEST_RELEASE) { $options.Release = $env:ORQUESTATOR_TEST_RELEASE }
+& $env:ORQUESTATOR_TEST_INSTALLER -Harness claude-code -DryRun @options
+"""
+        with TemporaryDirectory() as workspace:
+            for pinned in ("", "v0.1.0"):
+                with self.subTest(pinned=pinned):
+                    result = subprocess.run(
+                        [POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", command],
+                        cwd=workspace,
+                        env={
+                            **os.environ,
+                            "ORQUESTATOR_TEST_RELEASE": pinned,
+                            "ORQUESTATOR_TEST_INSTALLER": str(REPOSITORY / "install.ps1"),
+                        },
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    source = f"git+{REPOSITORY_URL}.git@refs/tags/{pinned or 'v0.2.0'}"
+                    self.assertEqual(
+                        result.stdout.splitlines(),
+                        [
+                            "--refresh", "--from", source, "orquestator", "init",
+                            "--harness", "claude-code", "--dry-run",
+                        ],
+                    )
+
     def test_target_option_is_rejected_before_installation(self):
         with TemporaryDirectory() as workspace:
             result = subprocess.run(

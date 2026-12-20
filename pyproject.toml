@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
@@ -13,7 +13,7 @@ dynamic = ["version"]
 orquestator = "orquestator.cli:main"
 
 [tool.hatch.version]
-source = "vcs"
+path = "scripts/bundles/_version.py"
 
 [tool.hatch.build.targets.wheel]
 only-include = [

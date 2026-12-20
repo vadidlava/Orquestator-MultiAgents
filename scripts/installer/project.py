@@ -75,10 +75,15 @@ def startup_content(name, current, startup, previous):
     return combined, digest(block)
 
 
-def plan_install(project, harness, payload, startup):
+def plan_install(project, harness, payload, startup, version):
     state_name = f"{STATE_DIR}/{harness}.json"
     existing_state = read_target(project, state_name)
-    previous = json.loads(existing_state)["files"] if existing_state is not None else {}
+    if existing_state is None:
+        previous, installed_version = {}, None
+    else:
+        record = json.loads(existing_state)
+        previous = record["files"]
+        installed_version = record.get("version", "unrecorded")
     if not isinstance(previous, dict):
         raise ValueError(f"Invalid installation record: {state_name}")
     tracked = previous.copy()
@@ -129,10 +134,11 @@ def plan_install(project, harness, payload, startup):
             continue
         del tracked[name]
 
-    state = (json.dumps({"files": tracked}, indent=2, sort_keys=True) + "\n").encode()
+    record = {"files": tracked, "version": version}
+    state = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
     if state != existing_state:
         writes[state_name] = (existing_state, state)
-    return writes, notices, conflicts
+    return writes, notices, conflicts, installed_version
 
 
 @contextmanager
@@ -170,7 +176,7 @@ def apply_writes(project, writes):
             temp_path.unlink(missing_ok=True)
 
 
-def install_project(target, harness, payload, startup, *, apply):
+def install_project(target, harness, payload, startup, *, version, apply):
     project = target.resolve(strict=True)
     if not project.is_dir():
         raise ValueError(f"Target must be a directory: {project}")
@@ -180,7 +186,14 @@ def install_project(target, harness, payload, startup, *, apply):
         )
 
     with project_lock(project) if apply else nullcontext():
-        writes, notices, conflicts = plan_install(project, harness, payload, startup)
+        writes, notices, conflicts, installed_version = plan_install(
+            project, harness, payload, startup, version
+        )
+        installed = (
+            "No installed version" if installed_version is None
+            else f"Installed version {installed_version}"
+        )
+        print(f"{installed}. Target version {version}.")
         for notice in notices:
             print(notice)
         for conflict in conflicts:
@@ -209,7 +222,9 @@ def main():
     args = parser.parse_args()
 
     try:
-        harness = json.loads((PACKAGE / "bundle.json").read_bytes())["harness"]
+        metadata = json.loads((PACKAGE / "bundle.json").read_bytes())
+        harness = metadata["harness"]
+        version = metadata["version"]
         if harness not in ("codex", "opencode", "claude-code"):
             raise ValueError(f"Unknown harness: {harness}")
         payload_root = PACKAGE / "payload"
@@ -220,7 +235,9 @@ def main():
         }
         startup_path = PACKAGE / "startup.md"
         startup = startup_path.read_bytes() if startup_path.is_file() else None
-        install_project(args.target, harness, payload, startup, apply=args.apply)
+        install_project(
+            args.target, harness, payload, startup, version=version, apply=args.apply
+        )
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"Installation stopped: {error}\n")
 

@@ -4,7 +4,9 @@ param(
     [ValidateSet('', 'codex', 'opencode', 'claude-code')]
     [string] $Harness,
 
-    [switch] $DryRun
+    [switch] $DryRun,
+
+    [string] $Release = 'latest'
 )
 
 & {
@@ -22,14 +24,25 @@ param(
     }
 
     $ErrorActionPreference = 'Stop'
-    $sourceUrl = 'git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main'
+    if (-not (Get-Command git -CommandType Application -ErrorAction SilentlyContinue)) {
+        throw 'Git must be available on PATH to install Orquestator from GitHub.'
+    }
+
+    if ($Release -ceq 'latest') {
+        try {
+            $latest = Invoke-RestMethod -Uri 'https://api.github.com/repos/vadidlava/Orquestator-MultiAgents/releases/latest' -UseBasicParsing -TimeoutSec 30
+        } catch {
+            throw "Could not resolve a stable GitHub release. Pass -Release vX.Y.Z to select a known version. $($_.Exception.Message)"
+        }
+        $Release = $latest.tag_name
+    }
+    if ($Release -cnotmatch '\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') {
+        throw 'Choose a release tag in the form vX.Y.Z.'
+    }
+    $sourceUrl = "git+https://github.com/vadidlava/Orquestator-MultiAgents.git@refs/tags/$Release"
     $arguments = @('--refresh', '--from', $sourceUrl, 'orquestator', 'init', '--harness', $Harness.ToLowerInvariant())
     if ($DryRun) {
         $arguments += '--dry-run'
-    }
-
-    if (-not (Get-Command git -CommandType Application -ErrorAction SilentlyContinue)) {
-        throw 'Git must be available on PATH to install Orquestator from GitHub.'
     }
 
     $runner = Get-Command uvx -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1

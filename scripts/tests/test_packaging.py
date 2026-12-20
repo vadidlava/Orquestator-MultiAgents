@@ -7,6 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from scripts.bundles._version import __version__
+
 SOURCE = Path(__file__).resolve().parents[1]
 HARNESSES = ("codex", "opencode", "claude-code")
 
@@ -67,7 +69,8 @@ class PackagingTests(unittest.TestCase):
             with ZipFile(original) as archive:
                 self.assertNotIn("VERSION", archive.namelist())
                 self.assertEqual(
-                    json.loads(archive.read("bundle.json")), {"harness": harness}
+                    json.loads(archive.read("bundle.json")),
+                    {"harness": harness, "version": __version__},
                 )
 
     def test_cli_init_installs_the_same_files_as_each_zip(self):
@@ -95,6 +98,10 @@ class PackagingTests(unittest.TestCase):
                 )
                 self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
                 self.assertIn("planned", preview.stdout)
+                self.assertIn(
+                    f"No installed version. Target version {__version__}.",
+                    preview.stdout,
+                )
                 self.assertEqual(list(project.iterdir()), [])
 
                 installed = subprocess.run(
@@ -116,6 +123,16 @@ class PackagingTests(unittest.TestCase):
                                 name,
                             )
                 self.assertEqual((project / "AGENTS.md").is_file(), harness == "codex")
+                zip_project = self.target / f"{harness}-zip"
+                zip_project.mkdir()
+                zip_install = run_python(
+                    self.extract(harness) / "install.py", "--target", zip_project, "--apply"
+                )
+                self.assertEqual(zip_install.returncode, 0, zip_install.stderr)
+                state = Path(".orquestator") / f"{harness}.json"
+                cli_state = (project / state).read_bytes()
+                self.assertEqual(cli_state, (zip_project / state).read_bytes())
+                self.assertEqual(json.loads(cli_state)["version"], __version__)
 
                 repeated = subprocess.run(
                     command,
@@ -154,6 +171,12 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(config_file.read_bytes(), config)
         self.assertIn("0 file change(s)", self.install(package, apply=True).stdout)
 
+        manifest = self.target / ".orquestator/codex.json"
+        legacy_state = json.loads(manifest.read_bytes())
+        del legacy_state["version"]
+        legacy_bytes = json.dumps(legacy_state).encode()
+        manifest.write_bytes(legacy_bytes)
+
         new_rules = (
             installed_rules + b"\r\nFollow the existing local review policy.\r\n"
         )
@@ -168,7 +191,13 @@ class PackagingTests(unittest.TestCase):
             startup_file.read_bytes() + b"\nUpdated startup fixture.\n"
         )
 
+        preview = self.install(package)
+        self.assertIn(
+            f"Installed version unrecorded. Target version {__version__}.", preview.stdout
+        )
+        self.assertEqual(manifest.read_bytes(), legacy_bytes)
         self.install(package, apply=True)
+        self.assertEqual(json.loads(manifest.read_bytes())["version"], __version__)
         self.assertEqual(
             (self.target / relative_prompt).read_bytes(), bundled_prompt.read_bytes()
         )
@@ -194,6 +223,29 @@ class PackagingTests(unittest.TestCase):
         self.assertIn(".codex/agents/reviewer.toml", result.stdout)
         self.assertEqual(conflict.read_bytes(), b"# A local reviewer\n")
         self.assertEqual(sorted(self.target.rglob("*")), original_paths)
+
+    def test_version_stays_unchanged_when_an_upgrade_conflicts(self):
+        package = self.extract("opencode")
+        metadata = package / "bundle.json"
+        older_version = "0.0.1"
+        metadata.write_text(
+            json.dumps({"harness": "opencode", "version": older_version}),
+            encoding="utf-8",
+        )
+        self.install(package, apply=True)
+        manifest = self.target / ".orquestator/opencode.json"
+        installed_state = manifest.read_bytes()
+        self.assertEqual(json.loads(installed_state)["version"], older_version)
+        prompt = self.target / ".opencode/agents/orchestrator.md"
+        prompt.write_bytes(b"# Local orchestrator instructions\n")
+
+        result = self.install(self.extract("opencode"), apply=True, expected_exit=1)
+
+        self.assertIn(
+            f"Installed version {older_version}. Target version {__version__}.", result.stdout
+        )
+        self.assertEqual(manifest.read_bytes(), installed_state)
+        self.assertEqual(prompt.read_bytes(), b"# Local orchestrator instructions\n")
 
     def test_codex_uses_active_override(self):
         package = self.extract("codex")

@@ -45,9 +45,15 @@ Use `codex`, `opencode`, or `claude-code` as supported by the launcher version. 
 
 ## Upgrades and conflicts
 
-Run the same command and select the same harness. The launchers use `main` and call `orquestator init`. They reuse `uv` if available or obtain a temporary copy.
+Run the same command and select the same harness. The launchers install the latest stable GitHub release by default. Pass `--release vX.Y.Z` or `-Release vX.Y.Z` to select a specific tag.
 
-The `.orquestator/` manifest lets the installer update unchanged managed files. The installer reports conflicts with local edits and files retired from the package. For Codex, it adds a managed block to `AGENTS.override.md` when that file has content, or to `AGENTS.md`. Review conflicts before migrating a manual installation.
+The preview shows the installed and target versions. The manifest at `.orquestator/<harness>.json` stores the installed version and managed file hashes. An older manifest keeps its hashes and gains a version on the next successful update. The installer reports conflicts with local edits and identifies retired files for review.
+
+## Publishing a release
+
+1. Set the package version in `scripts/bundles/_version.py`. The first release, `v0.1.0`, packages the manual v46 design.
+2. Run the test suite and verify that the wheel and all three ZIPs report the same version.
+3. After merging to `main`, create the matching Git tag on that commit, build the ZIPs from it, and attach them to the stable GitHub release.
 
 ## Source testing
 
