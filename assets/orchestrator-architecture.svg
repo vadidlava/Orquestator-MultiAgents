@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="960" height="437" viewBox="0 0 960 437" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="orchestrator-architecture-title orchestrator-architecture-desc" id="orchestrator-architecture-root">
+        <title id="orchestrator-architecture-title">Orchestrator Architecture</title>
+        <desc id="orchestrator-architecture-desc">The user sends requests and approvals to an orchestrator, which uses shared skills, delegates to specialists in the selected harness, verifies evidence, and records task state in PLAN.md.</desc>
+        <defs>
+      <style>#orchestrator-architecture-root { color: #1a2744; font-family: Geist, system-ui, sans-serif; }
+      #orchestrator-architecture-root .zone { fill: #e8eef5; stroke: #b7c3d4; }
+      #orchestrator-architecture-root .node { stroke-width: 1.2; }
+      #orchestrator-architecture-root .human { fill: #fff2d7; stroke: #8c651e; }
+      #orchestrator-architecture-root .focal { fill: #e4edf9; stroke: #1b4f9c; stroke-width: 2; }
+      #orchestrator-architecture-root .specialists { fill: #e8f5ea; stroke: #367553; }
+      #orchestrator-architecture-root .skills { fill: #f1eafa; stroke: #6b4c92; }
+      #orchestrator-architecture-root .project-state { fill: #e3f3f4; stroke: #336f78; }
+      #orchestrator-architecture-root .label { fill: #1a2744; font-size: 19px; font-weight: 600; }
+      #orchestrator-architecture-root .detail, #orchestrator-architecture-root .arrow-label { fill: #4a6285; font: 12px 'Geist Mono', ui-monospace, monospace; }
+      #orchestrator-architecture-root .zone-label { fill: #4a6285; font: 600 12px 'Geist Mono', ui-monospace, monospace; letter-spacing: 1px; }
+      #orchestrator-architecture-root .connection, #orchestrator-architecture-root .legend-line { fill: none; stroke: #3d4f72; stroke-width: 1.6; }
+      #orchestrator-architecture-root .reference { stroke-dasharray: 4 3; }
+      #orchestrator-architecture-root .paper { fill: #f4f7fb; }
+      #orchestrator-architecture-root .legend-rule { stroke: #b7c3d4; }</style>
+          <marker id="orchestrator-architecture-arrow" markerWidth="8" markerHeight="7" refX="8" refY="3.5" orient="auto-start-reverse">
+            <path d="M0 0 8 3.5 0 7z" fill="#3d4f72"/>
+          </marker>
+        </defs>
+        <rect class="paper" width="960" height="437"/>
+
+        <rect class="zone" x="302" y="103" width="634" height="143" rx="8"/>
+        <text class="zone-label" x="320" y="126">HARNESS RUNTIME</text>
+        <text class="detail" x="920" y="126" text-anchor="end">OpenCode / Codex / Claude Code</text>
+
+        <path class="connection" data-from="user" data-to="orchestrator" d="M194 178 H320" marker-start="url(#orchestrator-architecture-arrow)" marker-end="url(#orchestrator-architecture-arrow)"/>
+        <path class="connection" data-from="orchestrator" data-to="team" d="M570 178 H700" marker-start="url(#orchestrator-architecture-arrow)" marker-end="url(#orchestrator-architecture-arrow)"/>
+        <path class="connection reference" data-from="skills" data-to="orchestrator" d="M470 81 V141" marker-end="url(#orchestrator-architecture-arrow)"/>
+        <path class="connection" data-from="orchestrator" data-to="plan" d="M445 215 V294" marker-end="url(#orchestrator-architecture-arrow)"/>
+        <text class="arrow-label" x="257" y="165" text-anchor="middle">Task / result</text>
+        <text class="arrow-label" x="635" y="165" text-anchor="middle">Brief / evidence</text>
+        <text class="arrow-label" x="458" y="259">Records task state</text>
+
+        <g data-node-id="user">
+          <rect class="node human" x="24" y="141" width="170" height="74" rx="6"/>
+          <text class="label" x="40" y="170">User</text>
+          <text class="detail" x="40" y="193">Requests, approvals</text>
+        </g>
+        <g data-node-id="orchestrator">
+          <rect class="focal" x="320" y="141" width="250" height="74" rx="6"/>
+          <text class="label" x="336" y="170">Orchestrator</text>
+          <text class="detail" x="336" y="193">Plan, delegate, verify</text>
+        </g>
+        <g data-node-id="team">
+          <rect class="node specialists" x="700" y="139" width="220" height="88" rx="6"/>
+          <text class="label" x="716" y="166">Specialist Agents</text>
+          <text class="detail" x="716" y="189">Architect, technical lead</text>
+          <text class="detail" x="716" y="209">Coder, tester, reviewer</text>
+        </g>
+        <g data-node-id="skills">
+          <rect class="node skills" x="320" y="20" width="250" height="61" rx="6"/>
+          <text class="label" x="336" y="46">Shared Skills</text>
+          <text class="detail" x="336" y="66">Procedures and validators</text>
+        </g>
+        <g data-node-id="plan">
+          <rect class="node project-state" x="320" y="294" width="250" height="65" rx="6"/>
+          <text class="label" x="336" y="322">PLAN.md</text>
+          <text class="detail" x="336" y="344">Scope, evidence, task state</text>
+        </g>
+        <g role="group" aria-label="Legend">
+          <line class="legend-rule" x1="24" y1="381" x2="936" y2="381"/>
+          <text class="zone-label" x="24" y="413">LEGEND</text>
+          <path class="legend-line" d="M120 409 H154" marker-start="url(#orchestrator-architecture-arrow)" marker-end="url(#orchestrator-architecture-arrow)"/>
+          <text class="detail" x="166" y="413">Two-way exchange</text>
+          <path class="legend-line" d="M372 409 H406" marker-end="url(#orchestrator-architecture-arrow)"/>
+          <text class="detail" x="418" y="413">Task state update</text>
+          <path class="legend-line reference" d="M625 409 H659" marker-end="url(#orchestrator-architecture-arrow)"/>
+          <text class="detail" x="671" y="413">Shared skill reference</text>
+        </g>
+      </svg>

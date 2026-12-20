@@ -25,7 +25,7 @@ irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/ins
 ```
 
 > [!info] Published installers
-> The scripts on `main` currently offer Codex and OpenCode. Claude Code and the three-harness launcher are in development. See [[#Validation from public URLs]].
+> The launchers on `main` support OpenCode, Codex, and Claude Code. See [[#Validation from public URLs]] for the first release's test evidence.
 
 Start a new Codex session and trust the project if prompted. In OpenCode, select `orchestrator`. For Claude Code, run `claude --agent orchestrator` from the project root.
 
@@ -54,7 +54,7 @@ The `.orquestator/` manifest lets the installer update unchanged managed files. 
 From the source checkout, use an existing scratch project for CLI tests.
 
 ```sh
-python3 -B -m src.cli init --harness codex --target /path/to/scratch-project
+python3 -B -m scripts.cli init --harness codex --target /path/to/scratch-project
 ```
 
 Use `codex`, `opencode`, or `claude-code`. Add `--dry-run` to preview. Run the same command again after applying and check for zero changes.
@@ -62,15 +62,15 @@ Use `codex`, `opencode`, or `claude-code`. Add `--dry-run` to preview. Run the s
 From `develop`, run the suite and build all three ZIPs.
 
 ```sh
-python3 -B -m unittest discover -s src/tests
-python3 src/build.py
+python3 -B -m unittest discover -s scripts/tests
+python3 scripts/build.py
 ```
 
 The suite checks CLI and ZIP parity, reinstall and conflict behavior, option forwarding, temporary `uv` cleanup, and harness selection in non-interactive shells.
 
 ## ZIP testing and manual distribution
 
-`python3 src/build.py` produces `dist/orquestator-codex.zip`, `dist/orquestator-opencode.zip`, and `dist/orquestator-claude-code.zip`. Use `--harness` to build one ZIP.
+`python3 scripts/build.py` produces `dist/orquestator-codex.zip`, `dist/orquestator-opencode.zip`, and `dist/orquestator-claude-code.zip`. Use `--harness` to build one ZIP.
 
 From the extracted ZIP, run the first command to preview and the second to apply.
 

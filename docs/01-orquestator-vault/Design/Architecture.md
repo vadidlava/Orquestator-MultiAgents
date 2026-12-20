@@ -21,11 +21,12 @@ Orquestator MultiAgents defines the orchestrator and its specialist roles. Each 
 | --- | --- |
 | `install.sh`, `install.ps1` | Public entry points for harness selection and CLI launch. |
 | `src/core/roles/` | Shared role descriptions and instructions. |
-| `src/core/skills/` | Skills, validators, fixtures, and supporting files. |
+| `src/core/skills/` | Skills, fixtures, and supporting files. |
 | `src/core/templates/` | Plan, project, workflow, and evaluation templates. |
 | `src/adapters/` | Startup instructions, role fragments, and harness-specific files. |
-| `src/bundles/` | Renders project files and builds ZIPs. `src/build.py` is the build entry point. |
-| `src/cli.py`, `src/installer/` | Expose the installation command and apply files using the same engine as the ZIPs. |
+| `scripts/validators/` | Python validators shipped with their corresponding skills. |
+| `scripts/bundles/` | Renders project files and builds ZIPs. `scripts/build.py` is the build entry point. |
+| `scripts/cli.py`, `scripts/installer/` | Expose the installation command and apply files using the same engine as the ZIPs. |
 
 ## Integrations
 

@@ -43,7 +43,7 @@
         <g data-node-id="builder">
           <rect class="focal" x="344" y="164" width="272" height="72" rx="6"/>
           <text class="label" x="360" y="194">Builder</text>
-          <text class="detail" x="360" y="215">src/bundles/</text>
+          <text class="detail" x="360" y="215">scripts/bundles/</text>
         </g>
         <g data-node-id="distribution">
           <rect class="node" x="344" y="296" width="272" height="72" rx="6"/>

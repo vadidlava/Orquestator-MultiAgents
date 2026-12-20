@@ -79,7 +79,7 @@ class PackagingTests(unittest.TestCase):
                     sys.executable,
                     "-B",
                     "-m",
-                    "src.cli",
+                    "scripts.cli",
                     "init",
                     "--harness",
                     harness,

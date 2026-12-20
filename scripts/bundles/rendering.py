@@ -4,7 +4,9 @@ import json
 import re
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1]
+PACKAGE = Path(__file__).resolve().parents[1]
+# Wheels place the definitions beside the Python modules.
+SOURCE = PACKAGE if (PACKAGE / "core").is_dir() else PACKAGE.parent / "src"
 ADAPTERS = {
     "codex": {
         "install_roots": {"harness": ".codex/", "skills": ".agents/skills/"},
@@ -137,6 +139,13 @@ def render_installation(harness):
             elif namespace == "templates/":
                 content = render(content, values)
             payload[key] = content
+
+    for name, content in source_files(PACKAGE / "validators"):
+        skill, filename = name.split("/", 1)
+        key = f"{skill_directory}{skill}/scripts/{filename}"
+        if key in payload:
+            raise ValueError(f"{harness} validator duplicates a skill file: {key}")
+        payload[key] = content
 
     if adapter.get("disable_model_invocation"):
         for skill in USER_SKILLS:

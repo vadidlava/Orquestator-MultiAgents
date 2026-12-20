@@ -10,7 +10,7 @@ tags:
 
 ## Project
 
-Orquestator MultiAgents packages a multi-agent system for development harnesses. `src/` contains the maintained definitions, roles, skills, and validators. `src/core/` is shared, and `src/adapters/` integrates OpenCode, Codex, and Claude Code. Git preserves the definition history. See [[Architecture]] and [[Historical References]].
+Orquestator MultiAgents packages a multi-agent system for development harnesses. `src/` contains the maintained definitions, skills, and adapters for OpenCode, Codex, and Claude Code. `scripts/` contains the Python tools. See [[Architecture]] and [[Historical References]].
 
 The manual v46 release was the basis for the installable project. [[Multi-Agent System History]] records its real-project tests and design changes.
 
