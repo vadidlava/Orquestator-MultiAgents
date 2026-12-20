@@ -2,14 +2,15 @@
 set -eu
 
 install_orquestator() {
-    source_url='git+https://github.com/vadidlava/Orquestator-MultiAgents.git@main'
+    repository='https://github.com/vadidlava/Orquestator-MultiAgents'
     harness=''
     dry_run='false'
+    release='latest'
 
     while [ "$#" -gt 0 ]; do
         case "$1" in
             -h|--help)
-                printf '%s\n' 'Usage: sh install.sh [--harness codex|opencode|claude-code] [--dry-run]'
+                printf '%s\n' 'Usage: sh install.sh [--harness codex|opencode|claude-code] [--release vX.Y.Z] [--dry-run]'
                 return 0
                 ;;
             --harness)
@@ -21,6 +22,15 @@ install_orquestator() {
                 shift
                 ;;
             --harness=*) harness=${1#*=} ;;
+            --release)
+                if [ "$#" -lt 2 ]; then
+                    printf '%s\n' 'Missing value for --release.' >&2
+                    return 2
+                fi
+                release=$2
+                shift
+                ;;
+            --release=*) release=${1#*=} ;;
             --dry-run) dry_run='true' ;;
             *)
                 printf 'Unsupported installer option: %s. Run the installer from the project root.\n' "$1" >&2
@@ -64,6 +74,23 @@ install_orquestator() {
         printf '%s\n' 'Git must be available on PATH to install Orquestator from GitHub.' >&2
         return 1
     fi
+
+    if [ "$release" = 'latest' ]; then
+        release_prefix="$repository/releases/tag/"
+        if ! location=$(curl --fail --silent --show-error --max-time 30 \
+            --proto '=https' --output /dev/null --write-out '%{redirect_url}' \
+            "$repository/releases/latest") || [ "${location#"$release_prefix"}" = "$location" ]; then
+            printf '%s\n' 'Could not resolve a stable GitHub release. Pass --release vX.Y.Z to select a known version.' >&2
+            return 1
+        fi
+        release=${location#"$release_prefix"}
+    fi
+    if [ "$release" != "${release%%[!v0-9.]*}" ] ||
+        ! printf '%s\n' "$release" | LC_ALL=C grep -Exq 'v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then
+        printf '%s\n' 'Choose a release tag in the form vX.Y.Z.' >&2
+        return 2
+    fi
+    source_url="git+${repository}.git@refs/tags/$release"
 
     if command -v uvx >/dev/null 2>&1; then
         exec uvx --refresh --from "$source_url" orquestator init "$@"
