@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from ._version import __version__
 from .rendering import ADAPTERS, PACKAGE, SOURCE, render_installation
 
 
@@ -17,8 +18,9 @@ def package_files(harness):
 
     files["LICENSE"] = (SOURCE.parent / "LICENSE").read_bytes()
     files["install.py"] = (PACKAGE / "installer/project.py").read_bytes()
-    files["bundle.json"] = (json.dumps({"harness": harness}) + "\n").encode()
-    files["README.md"] = f"""# Orquestator MultiAgents for {harness}
+    metadata = {"harness": harness, "version": __version__}
+    files["bundle.json"] = (json.dumps(metadata) + "\n").encode()
+    files["README.md"] = f"""# Orquestator MultiAgents {__version__} for {harness}
 
 Extract the ZIP, then preview and apply the installation from the extracted directory.
 

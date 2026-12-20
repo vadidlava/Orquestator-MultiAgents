@@ -3,12 +3,14 @@
 import argparse
 from pathlib import Path
 
+from .bundles._version import __version__
 from .bundles.rendering import ADAPTERS, render_installation
 from .installer.project import install_project
 
 
 def main():
     parser = argparse.ArgumentParser(prog="orquestator", description=__doc__)
+    parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(required=True)
     init = commands.add_parser(
         "init", help="Install or update the selected harness integration."
@@ -30,7 +32,12 @@ def main():
     try:
         payload, startup = render_installation(args.harness)
         install_project(
-            args.target, args.harness, payload, startup, apply=not args.dry_run
+            args.target,
+            args.harness,
+            payload,
+            startup,
+            version=__version__,
+            apply=not args.dry_run,
         )
         if not args.dry_run:
             print(ADAPTERS[args.harness]["start"])

@@ -18,13 +18,27 @@ curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/m
 irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1 | iex
 ```
 
-Choose a harness when prompted. Run the same command to update. The installer reports conflicts with local edits.
+Choose a harness when prompted. Run the same command to install or update to the latest stable release. The installer reports conflicts with local edits.
 
 | Harness | Start the orchestrator |
 | --- | --- |
 | OpenCode | Open the project and select `orchestrator`. |
 | Codex | Open a new Codex session from the project root. |
 | Claude Code | Run `claude --agent orchestrator` from the project root. |
+
+## Update or choose a version
+
+Use `--dry-run` on macOS and Linux or `-DryRun` in PowerShell to preview the installed and target versions and any file changes. Omit the release option to use the latest stable release.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex --release v0.1.0 --dry-run
+```
+
+```powershell
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1'))) -Harness codex -Release v0.1.0 -DryRun
+```
+
+Remove the preview flag to apply. Existing installations without version metadata keep their file history when upgraded.
 
 ## What gets installed
 
@@ -34,7 +48,7 @@ Choose a harness when prompted. Run the same command to update. The installer re
 | Codex | `.codex/agents/`, `.codex/orchestrator.md`, and default `.codex/config.toml` | `.agents/skills/` with command metadata in `agents/openai.yaml` |
 | Claude Code | `.claude/agents/` | `.claude/skills/` with user-invoked commands |
 
-All three install project, plan, workflow, and evaluation templates in `templates/` and an installation manifest in `.orquestator/`. Codex also adds a startup block to the active `AGENTS.md` or `AGENTS.override.md`.
+All three install project, plan, workflow, and evaluation templates in `templates/` and record the installed version and managed file hashes in `.orquestator/<harness>.json`. Codex also adds a startup block to the active `AGENTS.md` or `AGENTS.override.md`.
 
 Use `/optimizing-plan` and `/saving-context-handoff` in OpenCode and Claude Code, or `$optimizing-plan` and `$saving-context-handoff` in Codex.
 
