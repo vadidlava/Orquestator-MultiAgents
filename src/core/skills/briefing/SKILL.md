@@ -61,6 +61,12 @@ written.
    launch. That validator run is itself a pre-authorized pre-flight delegation (class a below): it goes out as a fixed
    brief, not as an ordinary brief that would need validating first.
 
+For a coder, include the current excerpt from the live plan in CONTEXT with
+the assigned checkout, branch and base commit recorded in §10 when applicable.
+Use the approved file list relative to that checkout. Ask the coder to report
+completed steps, the diff and deviations. For verification and integration
+briefs, specify which checkout and revision to operate on.
+
 ## The brief template
 
 `assets/brief-template.md` is the skeleton: the "Original request (verbatim)" block before TASK, the 7 element
@@ -106,7 +112,8 @@ pre-authorized pre-flight delegations**, sent in the **fixed brief** form (`asse
 from check (e), declared: it is not born from a user request but from the closed class itself:
 
 - **(a) Skill validator runs** — the tester runs one exact validator command (including `validate-brief.py` itself) on
-  one named file.
+  one named file. For the managing-roster validator only, use the independent executor defined in that skill if the
+  tester is ineligible under that skill.
 - **(b) The architect's read-only content validation of a workflow** — fixed inputs (the workflow definition and the
   panorama), verdict with evidence.
 - **(c) First-contact validator runs** — the mechanical checks that close first contact, one exact command each.

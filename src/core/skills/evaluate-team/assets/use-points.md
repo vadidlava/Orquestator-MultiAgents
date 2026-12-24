@@ -94,6 +94,12 @@ roster, never created by default.
 - unit tests written or updated for the change in its area
 - stop-and-report on plan deviation or area overlap
 
+### integrator
+- creating and preparing assigned worktrees from the recorded base
+- integrating verified branches sequentially
+- returning conflicts to the owning coder
+- cleaning up after integration or authorized discard with recorded cleanup authorization
+
 ### sub-orchestrator
 - orchestrating one independent front for one task
 - delegating to workers only inside its front

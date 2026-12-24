@@ -1,35 +1,54 @@
-# Validation gap — managing-roster
+# Validation for managing-roster
 
-## The gap
+The current approved revision is linked from the live plan in the integration
+checkout. Before the first delegation and after a role change, use the
+[template](assets/agent-definition-template.md) and the actual harness
+definition for the manual read-back:
 
-This skill has no executable validator. The approved proposal for a
-create/modify/delete lives in the conversation with the user, not in a file,
-so a script cannot compare a created agent definition against it. The
-read-back below checks the created definition against the approved proposal.
+- Confirm the user approved this exact revision and harness definition.
+- Compare the name and file stem, description, instructions, permissions,
+  and step limit field by field.
+- Verify the role resolves to the inspected file and check effective
+  restrictions. Record their enforcement source.
 
-## Compensation
+## Mechanical check
 
-The mandatory read-back in step 4 of `SKILL.md` is the validation: after
-creating a definition, the orchestrator reads the file back field by field
-against the approved proposal — name, description, instructions, least
-privilege, step limit — using the checklist in
-`assets/agent-definition-template.md`, before any delegation to the created
-role. A file that differs from its proposal is corrected first.
+Run from the integration checkout, using the installed skill. Use a
+read-only class (a) fixed brief and an independent shell-capable executor
+whose definition is unchanged from the bundled role or already verified
+against its current approval. A role awaiting approval verification
+cannot verify itself.
 
-## Worked fixtures
+```sh
+python3 <managing-roster-directory>/scripts/check-roster.py PLAN.md <harness> <role>
+```
 
-`assets/fixtures/` holds the two worked cases the read-back is exercised
-against:
+The validator uses the last approval entry for the role in §9. Put it
+at the start of the line or indent it by one to three spaces. Markdown
+code examples and HTML comments cannot supply approval entries. The link
+label and sibling filename identify the same positive revision. The validator
+checks the record heading, selected harness, and dated approval reference. It
+compares the entire saved harness definition with the project agent file
+for that role, including line breaks and the final newline. It accepts CRLF
+and LF line endings. The full comparison also detects changes to harness
+fields outside the five-field checklist.
 
-- `definition-pass.md` — the created definition matches its approved proposal
-  on all five fields; the read-back passes.
-- `definition-mismatch.md` — the created definition differs from its approved
-  proposal (description widened, step limit raised); the read-back fails on
-  those two fields and the definition must be corrected before use.
+Exit 0 means the active file matches the recorded snapshot. Exit 1 blocks
+delegation to the role and reports missing evidence or a mismatch. The
+orchestrator verifies the user's approval, confirms the approved fields
+match the snapshot, and confirms which definition and permissions the
+harness actually uses.
 
-## What would close the gap
+If no eligible executor or Python is available, the orchestrator performs
+the same checks with its permitted read tools. Record the reason, manual
+comparison and evidence in the live plan. If the evidence is inaccessible,
+or either form of the check fails, the role stays blocked until rechecked.
 
-A machine-readable proposal: if the approved proposal were written to a file
-(e.g. the template filled in and stored with the plan) before the definition
-is created, a validator could compare the two files field by field. Until the
-design adopts that, the read-back stays manual and this note stays.
+## Fixtures
+
+See [the fixture manifest](scripts/fixtures/manifest.md). Each plan fixture
+uses `opencode runtime-auditor` as the final two arguments.
+`plan-stale-revision-fail.md` selects an earlier approved step limit after the
+definition has changed.
+
+The cases in `assets/fixtures/` illustrate the manual five-field read-back.

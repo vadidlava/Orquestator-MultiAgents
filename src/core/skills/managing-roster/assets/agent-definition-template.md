@@ -1,42 +1,39 @@
-# Agent definition — <name>
+# <role> approval, revision <N>
 
-File: `.opencode/agents/<name>.md` (OpenCode) or `.codex/agents/<name>.toml`
-(Codex CLI). One agent per file. Fill in every field before asking the user
-for approval; a proposal with a field missing is not ready to approve.
+- Harness: <codex | opencode | claude-code>
+- User approval: <YYYY-MM-DD> — <message reference or excerpt approving this revision>
 
-## name
+## Project need and workflow stages
 
-<kebab-case, matching the file name>
+<Why this role is needed and where the workflow calls it.>
 
-## description
+## Name
 
-<Precise, third person: what the agent does and when the harness should
-invoke it. This is the activation key — if it does not fire at the right
-time, nothing else in the definition matters.>
+<Kebab-case role name, matching the agent file's stem.>
 
-## instructions
+## Description
 
-<What the agent does, its inputs, its outputs, and its limits. Project
-specifics live in the per-project file, not here: no hardcoded language,
-model provider or operating system.>
+<Precise third-person description of the role and when to invoke it.>
 
-## least privilege
+## Instructions
 
-<The minimum the role needs. Read-only unless the role must write; the
-directories in and out of scope; the tools it may use.>
+<Role, inputs, outputs, and limits, including scope and escalation. Keep
+project specifics in the per-project file.>
 
-## step limit
+## Least-privilege permissions
 
-<Maximum steps per invocation, as a number.>
+<Allowed tools, commands, and write scope. For each restriction, record
+its source: harness-enforced, prompt-instructed, inherited-from-parent,
+or a combination. Include the approval requirement for worktree cleanup
+for an integrator.>
 
-## Read-back checklist
+## Step limit
 
-After creating the file, read it back against the proposal the user approved
-and check each item before the role enters the flow. A mismatch is corrected
-before any delegation to it.
+<Maximum steps per invocation as a number. Record whether the harness
+enforces it or the role follows it as an instruction.>
 
-- [ ] name matches the approved proposal and the file name
-- [ ] description matches the approved proposal, word for word in substance
-- [ ] instructions match the approved proposal (scope, inputs, outputs, limits)
-- [ ] least privilege matches the approved proposal (no wider permission added)
-- [ ] step limit matches the approved proposal
+## Approved harness definition
+
+````
+<Complete active agent file in its native harness format, ending with a newline.>
+````

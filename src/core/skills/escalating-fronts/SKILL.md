@@ -53,11 +53,18 @@ without this procedure: adopting the escalation rule is not creating the role.
      PLAN.md — it carries only its front's sub-plan, linked and mirrored.
    - No concrete tasks: a sub plans, delegates and verifies inside its front;
      implementing, testing and fixing belong to its worker agents.
+   - The principal records the batch mode and authorizes any writer's checkout.
+     For an isolated front, verify the actual child launch at its permitted depth.
+     For shared mode, including fallback, wait for the principal's explicit turn
+     before dispatching a writer. The principal grants one shared writer across
+     all fronts and waits for its return before granting another.
 4. **Brief each front.** The principal plans globally: fronts, boundaries and
    acceptance criteria for the whole task in PLAN.md. Each sub receives a front
    brief — the 7 elements (see the `briefing` skill), plus the exact boundaries
    of its front, the change + task if a work-definition system is in use, and
-   the link to its sub-plan — and delegates inside its front with normal briefs.
+   the link to its sub-plan, and the current plan excerpt and checkout assignment.
+   It delegates inside its front with normal briefs when depth permits and
+   returns state and lifecycle requests to the principal.
 5. **Demand an evidence pack, not a summary.** A sub returns its synthesis
    PLUS the tester's literal evidence (commands, exit codes, exact failures),
    the reviewer's findings with their original severity, every checkbox still

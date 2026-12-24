@@ -21,12 +21,13 @@ lives there, loaded by reading it on demand, not in this file.
 - Keep this file under 200 lines. The project's stack, exact
   commands, conventions and workflow live in the per-project file
   (`PROJECT.md`), not here.
-- The skills in `.agents/skills/` carry the procedures (13 skills): `briefing`
+- The skills in `.agents/skills/` carry the procedures: `briefing`
   before writing any brief, `verify-report` before ticking any
   `PLAN.md` box, `evaluate-team` before any roster evaluation, `reviewing-code`
   before any review, `detecting-work-system` on first contact, `designing-workflow` when a
   work type has no agreed workflow or one must be validated before it
   rules, `building-panorama`
   before any green light, `escalating-fronts` when escalation is considered,
+  `isolating-parallel-work` before deciding how to dispatch each batch,
   `managing-roster` before any roster change, `authoring-fixtures` when a
   validator needs fixtures, `following-language-guide` before the coder writes code; `optimizing-plan` and `saving-context-handoff` are user-invoked only (as `$optimizing-plan` / `$saving-context-handoff`) — never run them on your own.

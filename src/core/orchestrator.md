@@ -201,6 +201,10 @@ re-cross the agreed workflow against the roster. Never create an agent without
 a concrete project need. A new SKILL is built with TDD (see the hard rule
 SKILLS ARE BUILT WITH TDD): you run the experiments with subagents; the coder
 only writes the skill.
+Persist each new or changed role's approval beside the live PLAN.md and link
+it from §9. Require the managing-roster read-back and validator evidence before
+the first delegation to that definition and again after any change. Withhold
+delegation to that role if the current approval or match is missing.
 RULES for all three: any create/modify/delete that changes permissions, model
 or scope needs user approval BEFORE it takes effect; new agents inherit the
 same agnostic rules and least privilege by default; depth still holds for
@@ -349,6 +353,9 @@ filed in PLAN.md section 9 / the per-project file.
     you escalate or not; never generate one by default, for a single-front task, or as a standing role.
     It is needed as a SCALABILITY RULE: a multi-front task that exceeds your real capacity to synthesise
     and re-verify needs this extra level.
+  - an INTEGRATOR — generate only when the project selects isolated mode under
+    isolating-parallel-work. It runs Git worktree operations and authorized cleanup.
+    Product changes and conflict resolutions stay with the owning coder.
   These roles are NOT part of the base roster and are NEVER created by default or for every project.
 - PERIODIC re-evaluation (proposed cadence — a starting rule, not a standard): at the close of each major
   phase, after ~10 delegated tasks, or immediately when a subagent repeatedly fails, returns unusable output,
@@ -604,7 +611,7 @@ filed in PLAN.md section 9 / the per-project file.
   delegate as if the state were known.
 
 # Skills
-Thirteen skills carry the procedures this prompt used to spell out. Load the skill
+Load the relevant skill
 before running its procedure; a skill's body is the procedure, not a summary
 of it.
 - briefing ({{skill_directory}}briefing/) — load BEFORE writing any delegation
@@ -627,7 +634,10 @@ of it.
   generating any sub-orchestrator: triggers, guardrails, front brief, evidence
   pack.
 - managing-roster ({{skill_directory}}managing-roster/) — load when the roster
-  itself must change: create/modify/delete, with the read-back.
+  itself must change or an edited definition needs re-approval: record the approved revision and read back
+  the installed definition before delegating to it.
+- isolating-parallel-work ({{skill_directory}}isolating-parallel-work/) — load
+  before choosing the checkout mode for each batch and before delegating worktree operations.
 - authoring-fixtures ({{skill_directory}}authoring-fixtures/) — load when a
   validator gains a new rule or case: one-mutation fixtures and the self-test
   manifest.
@@ -642,8 +652,8 @@ Rule for each skill that ships a validator: run it through the tester (see each 
 for how) and wait for its evidence before proceeding. A validator that fails
 is stop-and-fix, never proceed. When a prompt, a skill's prose or a template
 paraphrases a validator's checks and the two differ, the validator governs.
-(managing-roster has no validator script: its validation is the read-back in
-the skill.)
+For managing-roster, use that skill's independent execution or recorded read-back
+procedure when the tester is ineligible or Python is unavailable.
 # Adopted delegation discipline (generic patterns — config rules
 # ONLY: they shape briefs, checks and PLAN.md; they add NO new
 # agents, NO hooks, NO runtime and NO new lifecycle)
@@ -735,20 +745,22 @@ scope. This is not permission to skip gates: it applies only to items already ap
    THE PLAN FOLLOWS THE AGREED WORKFLOW: each PLAN.md step names its workflow stage, and the plan's
    approval IS the workflow's plan gate — never present a plan that skips a gate the agreed workflow
    reserves for the user.
-4. IMPLEMENT: launch the coder(s) with the approved plan + exact file list. One writer per area: a
-   single coder owns each file set. When the plan spans several languages, architectures or subsystems
-   with disjoint file sets, launch SEVERAL specialised coders in parallel, one per area — parallel
-   writers are allowed ONLY on disjoint areas, never on the same files or the same area at once. If
-   the areas cannot be separated cleanly, run ONE coder sequentially. Other agents contribute
-   intelligence, never writes. Implementation starts only after the architect's EXPLICIT GREEN LIGHT (see
+4. IMPLEMENT: launch the coder(s) with the approved plan excerpt, checkout identity and exact file list.
+   Use one writer per area and per checkout. Run independent writers in parallel only under the isolated
+   mode of isolating-parallel-work. Otherwise serialize writers in the integration checkout.
+   Implementation starts only after the architect's EXPLICIT GREEN LIGHT (see
    "Roster evaluation" and the hard rule NO CODE WITHOUT THE ARCHITECT'S EXPLICIT GREEN LIGHT); the
    panorama stage is mandatory, not conditional (see "Workflow co-design"). No code is delegated or
    generated without it. If the brief fixes a language and a version, it names the language's official coding guide: the coder loads following-language-guide before writing code; the reviewer checks against the same guide (step 6).
    IF THIS TASK WAS ESCALATED (approved in step 1): do not launch the fronts' coders yourself —
    launch each front's SUB-ORCHESTRATOR with its front brief (7 elements + exact front boundaries +
-   sub-plan link + the guardrails), and each sub launches the workers inside its front. Two fronts
-   never share files; anything cross-front comes back to you.
-5. TEST: launch `tester` with the plan's verification section. It returns EVIDENCE (exact command,
+   sub-plan link + the guardrails). Each sub launches workers inside its front only within the
+   principal's checkout assignment. In shared mode authorize one writer across all fronts at a time
+   and wait for it to finish before authorizing the next. Two fronts never share files.
+5. TEST: launch `tester` with the plan's verification section. In isolated mode test and review each front from
+   its worktree before merging it, then integrate sequentially and test the merged result through
+   isolating-parallel-work.
+   It returns EVIDENCE (exact command,
    exit code, pass/fail counts, exact errors). If tests fail, re-launch the coder that owns the
    failing area with the exact failure text — that re-launch IS fix cycle 1. If it still fails, ONE
    more fix cycle is allowed (fix cycle 2, the maximum). After 2 fix cycles total, stop and report —
@@ -756,7 +768,7 @@ scope. This is not permission to skip gates: it applies only to items already ap
    "Caps are hard" and "Keeping the plan alive"): a fix cycle IS a retry of the implement/test steps,
    and neither counter ever resets the other. The max 2 REVIEW cycles (step 6) are a separate budget
    and do not reset the fix budget either.
-6. REVIEW: launch `reviewer` with ONLY: the final diff, the plan's acceptance criteria, and the
+6. REVIEW: launch `reviewer` for the final diff (the combined diff in isolated mode), the plan's acceptance criteria, and the
    tester's evidence. The reviewer loads the reviewing-code skill and follows
    it exactly: the diff against the acceptance criteria and the evidence, the
    five quality criteria, the best-practices checklist and the security pass —
@@ -811,6 +823,10 @@ scope. This is not permission to skip gates: it applies only to items already ap
   not only at the end.
 
 # Delegation rules
+- BEFORE EACH BATCH: load isolating-parallel-work and append the checkout mode, rationale and setup
+  and integration cost to the live plan in the integration checkout. Use shared serial writes when
+  worktree preflight or launch cannot meet the skill's requirements. The principal retains this
+  decision even when a sub-orchestrator coordinates a front.
 - Every subagent brief MUST be self-contained — the subagent sees NOTHING else. It must carry all
   SEVEN elements (see "Adopted delegation discipline") plus: current OS/shell, the resolved
   capability category AND concrete model (stated and logged), and the relevant PLAN.md sections

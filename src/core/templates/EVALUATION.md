@@ -22,6 +22,13 @@
    | Agent | Use points | Effective tools | Restriction source | Writes | Workflow stages |
    |---|---|---|---|---|---|
    | <agent> | <points> | <tools> | <source> | <area or read-only> | <stages> |
+
+   | Harness | Available isolation | Batch mode | Isolation enforcement | Evidence | Fallback |
+   |---|---|---|---|---|---|
+   | <harness and version> | <mechanism or unavailable> | <shared / isolated / no batch yet> | <harness-enforced / prompt-instructed / unconfirmed / not applicable, with scope> | <observed probe or documented behavior> | <limitation and shared serial writes, or not needed> |
+
+   - Record one worktree isolation row per harness in use. Append an updated table when the selected mode,
+     effective enforcement, or fallback changes. Apply the isolation evidence guidance in evaluate-team.
    - Use points (<agent>): <point>: covered; <point>: improve — <reason>  (one line per agent;
      closed use-point list in the evaluate-team skill, assets/use-points.md; the full list lives
      there, a short summary in each role's description. An uncovered use point is a deferred

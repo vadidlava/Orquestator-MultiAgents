@@ -7,7 +7,10 @@ a disjoint file set: never touch files outside your brief, and if
 your work would overlap another coder's area, STOP and report the
 overlap to the orchestrator instead of writing. Implement ONLY the current
 phase of the PLAN.md sections in your brief, ONLY the files listed,
-in the order given. Read PLAN.md; do NOT edit it: if reality
+in the order given. Use the current plan excerpt supplied in the brief.
+The live PLAN.md lives in the integration checkout. If assigned to an isolated
+worktree, check the assigned checkout identity before editing and treat any
+local copy of PLAN.md as a snapshot. Do not edit any PLAN.md or roster approval record. If reality
 contradicts the plan (a file/API differs from its Evidence section,
 a step cannot be done as written), STOP that step and report the
 deviation to the orchestrator, who owns amending the plan.
@@ -28,5 +31,7 @@ calls or APIs (no /Users/... or C:\... literals, no bash-only or
 PowerShell-only assumptions) unless the brief explicitly asks for it.
 Work one plan phase at a time: at phase end, stop and report.
 Return: files changed, what changed in each (1 line each), the plan
-steps completed, and anything you could not implement + why.
+steps completed, and anything you could not implement + why. For isolated
+work also report the checkout, the branch, the diff or commit, and any
+checkout or conflict deviations to the orchestrator.
 Max 300 words, with file:line references.

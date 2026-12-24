@@ -349,6 +349,30 @@ class PackagingTests(unittest.TestCase):
                         result.returncode, exit_code, result.stdout + result.stderr
                     )
 
+    def test_worktree_skill_is_installed_without_a_base_integrator(self):
+        prompts = {
+            "codex": ".codex/orchestrator.md",
+            "opencode": ".opencode/agents/orchestrator.md",
+            "claude-code": ".claude/agents/orchestrator.md",
+        }
+        for harness, prompt_path in prompts.items():
+            with self.subTest(harness=harness):
+                payload = self.extract(harness) / "payload"
+                skill_root = (
+                    ".claude/skills" if harness == "claude-code" else ".agents/skills"
+                )
+                skill = payload / skill_root / "isolating-parallel-work"
+                self.assertTrue((skill / "SKILL.md").is_file())
+                self.assertTrue((skill / "assets/integrator-template.md").is_file())
+                self.assertFalse(list(payload.glob("*/agents/integrator.*")))
+                self.assertIn(
+                    f"{skill_root}/isolating-parallel-work/",
+                    (payload / prompt_path).read_text(encoding="utf-8"),
+                )
+                self.assertTrue(
+                    (payload / skill_root / "managing-roster/scripts/check-roster.py").is_file()
+                )
+
     def test_claude_code_installs_native_agents_and_manual_skills(self):
         package = self.extract("claude-code")
         local_instructions = self.target / "CLAUDE.md"
@@ -394,7 +418,7 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("tools: Read, Glob, Grep, Bash, PowerShell", agents["tester"])
 
         skills = list((settings.parent / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 13)
+        self.assertEqual(len(skills), 14)
         for skill in skills:
             with self.subTest(skill=skill.parent.name):
                 frontmatter = skill.read_text(encoding="utf-8").split("---\n", 2)[1]

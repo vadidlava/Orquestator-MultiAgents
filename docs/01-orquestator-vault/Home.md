@@ -15,6 +15,7 @@ This vault records design decisions, verification evidence, and open work.
 
 - [[Context to Resume]] summarizes the project and its current state.
 - [[Inbox#Known follow-ups|Open work]] lists pending checks and findings.
+- [[Feature Roadmap]] tracks future features and the evidence needed to approve implementation.
 
 ## Design and operations
 

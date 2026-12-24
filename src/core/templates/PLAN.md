@@ -78,6 +78,12 @@
      | Agent | Use points | Effective tools | Restriction source | Writes | Workflow stages |
      |---|---|---|---|---|---|
      | <agent> | <points> | <tools> | <source> | <area or read-only> | <stages> |
+   - Worktree isolation (companion to the consistency matrix; append when evaluation or mode changes):
+     | Harness | Available isolation | Batch mode | Isolation enforcement | Evidence | Fallback |
+     |---|---|---|---|---|---|
+     | <active harness> | <capability> | <shared or isolated> | <source and scope> | <docs or actual probe> | <shared serialization or none> |
+   - Role approval (<role>): [revision <N>](roster-approval-<role>-v<N>.md)
+     (append a new row or record pending/retired per managing-roster; the last entry for the role governs).
    - Use points (<agent>): <point>: covered; <point>: improve — <reason>  (one line per agent in the
      matrix; an uncovered use point is a deferred improve with its reason, and blocks delegation only
      when the current task needs that use point)
@@ -87,6 +93,14 @@
    - Trigger event: <first-contact | periodic-count | major-phase-close | repeated-failure |
      stack-or-conventions-change> — evidence: <what fired it> — date: <YYYY-MM-DD>
 ## 10. Resumable state (update when closing each phase)
+   - Live plan checkout: <integration checkout path>; the principal records state here. Front workers
+     receive a current excerpt in their brief and report changes and evidence back.
+   - Batch <id>: <shared or isolated> — writers: <roles/fronts> — reason: <decision or fallback>
+     — setup and integration cost: <estimate>; append a decision before each batch or mode change.
+   - Batch <id>, front <id>: owner <role> — path <worktree or integration path> — branch <ref or unavailable>
+     — base <full commit ID or unavailable> — status <state> — evidence <setup, diff, tests, review and merged tip>.
+   - Cleanup for front <id>: <retained or removed> — disposition <verified integration or approved discard>
+     — approval <user authorization for the listed paths/branches or pending> — evidence <result>.
    - Task state: pending | in progress | blocked | done — updated: <YYYY-MM-DD HH:MM> — next step: <next step, or none>
    - State changes are appended as new lines (append-only); the last state line is the current one; the previous line is never rewritten.
    - Current task: … · Session: … · Verified up to: <step + evidence proving it>
@@ -94,6 +108,7 @@
    - PRE-DELEGATION CHECKLIST (run before each batch, record the run here):
      [ ] Main function restated: plan, delegate, verify, report — and operational work is delegated, never attempted (detect operational work → delegate → verify → report; never attempt it first).
      [ ] Team-vs-boundaries check: the specialist of each domain the batch's boundary decisions touch is in the team, or the reason no specialist is needed is recorded.
+     [ ] Checkout-mode check: batch decision recorded, with front assignments and preflight evidence before any isolated writer starts.
      [ ] Brief-calibration question: does any brief ask the subagent to read a large body to find out what to do (discovery) instead of transcribing what was already read?
      [ ] Count vs. trigger: delegations since the last periodic evaluation are below the recorded trigger, or the periodic evaluation runs first.
      [ ] Conformance self-check: the plan against itself — every requirement stated in one section appears in the section that implements it, with the same artifact and the same terms (see §12, check 5).

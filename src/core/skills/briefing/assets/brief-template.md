@@ -32,6 +32,9 @@ and the task id it implements.>
 ## 7. CONTEXT
 <Files, patterns and references — including the plan's accumulated learnings from
 PLAN.md section 11. Current OS/shell, resolved capability category and concrete model.>
+<For a coder, include the current excerpt from the live plan and the assigned
+checkout path, branch and base commit from §10 when available. For testing or
+integration, include the target checkout and revision.>
 
 ## Pieces read
 <One `file:line` per piece read before writing this brief, e.g.:>

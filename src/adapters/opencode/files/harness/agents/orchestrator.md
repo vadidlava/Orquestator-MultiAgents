@@ -10,6 +10,9 @@ permissions:
     resource: "PLAN.md"
     effect: allow
   - action: edit
+    resource: "roster-approval-*.md"
+    effect: allow
+  - action: edit
     resource: ".opencode/agents/*.md"
     effect: allow
   - action: shell

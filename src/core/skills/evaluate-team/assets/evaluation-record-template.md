@@ -20,6 +20,11 @@ the verdicts are justified stays human judgement.
    | Agent | Use points | Effective tools | Restriction source | Writes | Workflow stages |
    |---|---|---|---|---|---|
    | <agent> | <its use points> | <tools actually available> | <harness-enforced|prompt-instructed|inherited-from-parent> | <area it writes, or none (read-only)> | <stages it owns> |
+
+   | Harness | Available isolation | Batch mode | Isolation enforcement | Evidence | Fallback |
+   |---|---|---|---|---|---|
+   | <harness and version> | <mechanism or unavailable> | <shared / isolated / no batch yet> | <harness-enforced / prompt-instructed / unconfirmed / not applicable, with scope> | <observed probe or documented behavior> | <limitation and shared serial writes, or not needed> |
+
    - Next trigger: periodic evaluation after <n> delegated tasks (per-project count set with the user).
    - Sequence: the complete panorama existed and the deviation-stopping workflow gates were defined by the architect before any code was delegated.
 ## 10. Resumable state
@@ -56,6 +61,13 @@ Field rules:
   one holds, e.g. `harness-enforced+prompt-instructed`. Never record
   a prompt-only restriction as harness-enforced: that is false
   assurance.
+- **Worktree isolation** — one companion row per harness in use. Use the
+  latest table and append an updated table when the selected mode,
+  effective enforcement, or fallback changes. Mark the mode as planned
+  or observed and state whether the evidence is observed or documented.
+  Record the limitation and shared serial
+  writes when isolation is unavailable. Review this table from evidence.
+  The validator's mechanical checks cover the per-agent table.
 - **Next trigger / count** — the periodic trigger as a count of
   delegated tasks in §9, the running count in §10; after a periodic
   evaluation a reset line (`...: 0 / trigger <n>`) is appended to §10.

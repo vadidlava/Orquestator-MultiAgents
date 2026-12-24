@@ -65,6 +65,9 @@ to it.
    - a SUB-ORCHESTRATOR (one per independent front) — assessed PER TASK, not from the stack: only when ALL escalation
      triggers hold. Record the trigger check in §9 whether you escalate or not; never by default, for a single-front
      task, or as a standing role.
+   - an INTEGRATOR — assess batches with independent parallel writers using `isolating-parallel-work`. Generate
+     the role only when the project selects isolated mode. It prepares worktrees, integrates verified branches in
+     sequence, routes conflicts back to the owning coder, and cleans up only with recorded authorization.
 8. **Check the sequence before any code is delegated.** Confirm the architecture specialist(s) hold the COMPLETE
    PANORAMA — or have issued a declared-scope green light, with coverage, blind zones and conditions recorded in §9 —
    AND the workflow gates that stop deviations are defined by them. If implementation would start without that, STOP —
@@ -80,12 +83,36 @@ to it.
    crossing use points × effective tools × restriction source (`harness-enforced` / `prompt-instructed` /
    `inherited-from-parent`, combined with `+`) × writes × workflow stages, no empty cells: an empty or contradictory
    cell is an *improve*, not silence. The matrix is mandatory at first contact and at every periodic evaluation; never
-   record a prompt-only restriction as harness-enforced — that is false assurance. If NO subagents are defined,
+   record a prompt-only restriction as harness-enforced — that is false assurance. Include the worktree isolation
+   table below. If NO subagents are defined,
    propose the roster instead: the base orchestrator/coder/tester/reviewer/architect/technical lead — or several
    specialised coders, architects or technical leads when the project combines languages, architectures or fronts —
    plus only the generatable roles the stack justifies. Nothing is created, changed or deleted until the user approves
    anything that alters permissions, model or scope. On a new project this is the normal case: record that no
    pre-existing agents exist to evaluate, and generate the roster from the chosen stack.
+
+## Worktree isolation in the consistency matrix
+
+Record one companion row per harness in use at first contact and each periodic evaluation. Append an updated table
+when the selected mode, effective enforcement, or fallback changes. For each row, record the available isolation
+mechanism, the batch mode, what enforces it, the evidence, and the fallback. Mark the batch mode as planned until
+observed and distinguish documentation from runtime observations. A documented capability does not establish
+that a particular delegation used it. Record the workspace or tool boundary actually checked and avoid generalizing
+that check to other tools. For cleanup, record whether the harness prevents unapproved removal or whether the
+approval rule depends on instructions.
+
+These are documented starting points. Check the active version, session tools, and project configuration before
+relying on them.
+
+| Harness | Documented capability and limits |
+|---|---|
+| Claude Code | Native subagent worktree isolation enforces specific file-edit and command checks. The default base can differ from the integration checkout, and ordinary subagent worktrees can be removed automatically. Confirm the actual launch route, exact base, and authorized cleanup behavior before choosing isolated mode. [Claude Code worktrees](https://code.claude.com/docs/en/worktrees#isolate-subagents-with-worktrees), [WorktreeRemove hook](https://code.claude.com/docs/en/hooks#worktreeremove) |
+| Codex | Session worktrees are documented. A session-level worktree does not establish that each spawned writer is bound to a separate worktree. Treat child isolation as unconfirmed until verified for the available launcher. [Codex worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees) |
+| OpenCode | Worktree utilities and session moves are documented. Moving a session establishes its location when confirmed, while a per-writer enforcement boundary still requires evidence. Treat child isolation as unconfirmed until verified for the available launcher and permissions. [OpenCode sessions](https://opencode.ai/docs/tools/#sessions), [OpenCode worktrees](https://opencode.ai/docs/tools/#worktrees) |
+
+Record the limitation and use the shared checkout with serialized writers when isolated mode is unavailable.
+An unavailable worktree capability does not block ordinary delegation. Keep the rationale and each front's
+assignment in PLAN.md §10 using `isolating-parallel-work`.
 
 ## Periodic procedure
 
@@ -203,6 +230,6 @@ matrix agent; the trigger event with type, evidence and date. A check done by ha
 
 ## Limits
 
-The validator checks the form and consistency of the record, not whether the verdicts are correct: it cannot tell a
-justified "keep" from an unjustified one, whether the matrix cells are true, or whether the team assigned is the right
-team. Semantic judgement stays human: reading every definition in full and judging from evidence remain yours.
+The validator checks the form and consistency of the existing per-agent record. Review the worktree isolation table
+against the active harness and the batch evidence. Checking that the team and its verdicts are justified requires
+reading the full definitions and examining the evidence.
