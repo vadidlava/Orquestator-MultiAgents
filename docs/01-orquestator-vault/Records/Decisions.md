@@ -13,11 +13,14 @@ Record each decision, its rationale, and the file or commit that supports it. Li
 
 Shared definitions live in `src/core/` and integrations in `src/adapters/`. The generator renders the same source for `orquestator init` and the ZIPs. See [[Architecture]].
 
-## One installation command per operating system
+## Verified GitHub installation
 
-Each launcher installs into the current project. The interactive menu chooses the harness, and explicit options support automation and previews. Both launchers delegate to `orquestator init`, which shares the ZIP installer.
-
-GitHub serves the public scripts from `main`. Commit `d64d0cd` added interactive selection for the first release. See [[Installation and Validation#One-command installation]].
+Use `curl` on macOS and Linux and `irm` on Windows to download the launcher
+for a pinned GitHub release. Verify the named launcher and its build
+provenance before execution. The launcher then verifies the harness ZIP
+from the same tag and runs the existing standalone installer. The first
+public scripts served from `main` were introduced in commit `d64d0cd`.
+See [[Installation and Validation#One-command installation]].
 
 ## Git history and branch roles
 

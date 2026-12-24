@@ -6,13 +6,11 @@ Use one entry per task. Record its scope, owner, acceptance checks, and next ste
 
 ## In Progress
 
-No tasks in progress.
-
-## Queued
-
 ### Audit remediation
 
-Owner is the lead session. Updated 2026-12-23. Implementation scope is pending approval. The work spans Codex, OpenCode, and Claude Code. The [audit report](docs/01-orquestator-vault/Records/Orchestrator%20Security%20Audit.md) records the seven findings. The [remediation specification](docs/01-orquestator-vault/Records/Audit%20Remediation%20Plan.md) records the detailed tasks, paths, dependencies, and tests.
+Owner is the lead session. Implementation approved on 2026-12-23. The work spans Codex, OpenCode, and Claude Code. The [audit report](docs/01-orquestator-vault/Records/Orchestrator%20Security%20Audit.md) records the seven findings. The [remediation specification](docs/01-orquestator-vault/Records/Audit%20Remediation%20Plan.md) records the detailed tasks, paths, dependencies, and tests.
+
+Baseline tag `checkpoint/before-audit-remediation-5036a070c767` points to `5036a070c7677624aa9ac1c68ad2cd1333c00794`. It captures the audited working files in a commit based on `4df949b25a4df4ce680b1c5ca9dcd9dc67aab27e` and serves as the parent of the remediation on `develop`. This checkpoint is separate from public releases. The snapshot passed 20 tests with two PowerShell cases skipped.
 
 | Phase | Work and findings covered | Acceptance checks |
 | --- | --- | --- |
@@ -23,7 +21,19 @@ Owner is the lead session. Updated 2026-12-23. Implementation scope is pending a
 
 The proposed public install requires GitHub CLI from a trusted channel and Python 3.12 or later. It retires automatic `uv` bootstrapping from that path. Release publication is a separately authorized step.
 
-After scope approval, recheck the current working tree, establish the intended committed baseline, and start Phase 1. Apply the repository review workflow before closing each phase. Record verification and harness gaps here and link durable decisions and evidence from the vault.
+Implementation and local verification completed for the four phases. Operational acceptance remains pending:
+
+- Phase 1: review reports are staged by the principal and validated through the tester. The template and validator bind the report to the tested commit and change digest, or the tested snapshot digest for a non-Git project.
+- Phase 2: packaged role policies, the effective-permission profile, independent approval subject checks, and the typed validator entry point are in place. The gate checks its approved checkout and arguments before invoking a validator. The hosting environment must still provide the verified read-only package copy, confinement, and independent approval service.
+- Phases 3 and 4: raised the Python floor to 3.12, added the three-platform CI matrix, and added the verified GitHub launcher and draft-release workflow. The launcher and package are verified before each is used, and the draft job checks that its environment requires independent reviewers. Publication remains separate.
+- Independent technical and architecture reviews rechecked the fixes and reported no blocking findings for the locally verified path. The final suite had 26 passes and three PowerShell skips. All three ZIPs installed and reinstalled with zero changes, including their shipped roster fixtures and validator gate. Synthetic transport and verification checks exercised preview, apply, and reapply with the real ZIPs. The final wheel built offline and installed in a scratch environment. Workflow YAML, POSIX launcher syntax, and whitespace checks passed.
+- Native verification: Codex CLI 0.180.0 could not initialize its in-process client inside the managed sandbox. OpenCode 2.6.4 started with temporary app directories, but the isolated delegation attempt returned no tester evidence. Claude Code, PowerShell, and GitHub CLI were unavailable locally. The [vault verification protocol](docs/01-orquestator-vault/Operations/Installation%20and%20Validation.md#native-harness-verification) describes what to recheck. Hosted CI, actual release attestation verification, and live role confinement remain unverified.
+
+Next step: run the native harness protocol and hosted matrix from the reviewed changes, check immutable-release and draft environment settings, and verify the public download flow against an attested release when publishing is authorized.
+
+## Queued
+
+No other implementation tasks queued.
 
 ## Roadmap
 

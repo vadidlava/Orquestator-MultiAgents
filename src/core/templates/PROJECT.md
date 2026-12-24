@@ -14,6 +14,14 @@
 - Stages in order, with owner and artifact of each: <the full record follows the "Agreed workflow" template in the guide>
 - User approval gates: plan (Level 2/3) · roster/permissions/model · anything risky or irreversible · changes to this workflow
 - Every PLAN.md §0 references this version; every step in its §4 names its workflow stage
+## Required verification and review
+- For each required check, record its trigger, owner, environment or CI job,
+  and required evidence. Associate the evidence with the exact revision reviewed.
+- Require review for role definitions, permissions, release handling, external
+  integrations, and sensitive data regardless of change size.
+- The reviewer returns the draft to the orchestrator, who delegates report
+  validation to the tester. Record the validation result and the disposition
+  of remaining findings with an owner and reason before closure.
 ## Commands (exact, with the OS each one runs on)
 - Build: … · Tests: … · Lint / format: … · Run: …
 - Required OS: any | only <OS> — and where verification goes if not this one

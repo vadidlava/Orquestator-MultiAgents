@@ -2,6 +2,8 @@
 """Verify a project agent file against the harness definition approved in its plan."""
 
 import argparse
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -96,7 +98,8 @@ def verify(plan, harness, role):
     active = plan.parent / directory / f"{role}{extension}"
     if active.read_text(encoding="utf-8") != snapshot:
         raise ValueError(f"{active} differs from approved revision {revision}.")
-    return revision
+    subject = json.dumps([harness, role, revision, snapshot], ensure_ascii=False)
+    return revision, hashlib.sha256(subject.encode("utf-8")).hexdigest()
 
 
 def main():
@@ -104,14 +107,24 @@ def main():
     parser.add_argument("plan", type=Path)
     parser.add_argument("harness", choices=AGENT_PATHS)
     parser.add_argument("role")
+    approval = parser.add_mutually_exclusive_group()
+    approval.add_argument("--subject", action="store_true", help="print the approval subject digest")
+    approval.add_argument("--approved-digest", help="compare with an independently approved subject")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.role):
         parser.error("role must be a lowercase kebab-case name")
     try:
-        revision = verify(args.plan, args.harness, args.role)
+        revision, subject = verify(args.plan, args.harness, args.role)
+        if args.approved_digest is not None and args.approved_digest != subject:
+            raise ValueError("Independent approval does not match the current role revision.")
     except (OSError, ValueError) as error:
         parser.exit(1, f"FAIL: {error}\n")
-    print(f"OK: {args.role} matches approved {args.harness} revision {revision}.")
+    if args.subject:
+        print(subject)
+    elif args.approved_digest is not None:
+        print(f"OK: {args.role} matches the supplied approval subject for {args.harness} revision {revision}.")
+    else:
+        print(f"OK: {args.role} matches approved {args.harness} revision {revision}.")
 
 
 if __name__ == "__main__":

@@ -3,9 +3,9 @@ title: Audit Remediation Plan
 goal: Close the seven Orquestator MultiAgents audit findings
 version: "1"
 date_created: 2026-12-22
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 owner: Lead session
-status: pending-approval
+status: in-progress
 related: "[[Orchestrator Security Audit]]"
 tags:
   - orchestrator
@@ -16,9 +16,9 @@ tags:
 
 # Audit Remediation Plan
 
-**Status: Proposal pending approval.** This proposal covers Codex, OpenCode and Claude Code, and keeps GitHub as the public distribution channel. macOS and Linux use `curl`. Windows uses `irm`. Both download an asset as a file before any package code runs.
+**Status: Implementation approved on 2026-12-23.** This plan covers Codex, OpenCode and Claude Code, and keeps GitHub as the public distribution channel. macOS and Linux use `curl`. Windows uses `irm`. Both download an asset as a file before any package code runs.
 
-The user approved saving this proposal in the vault. Implementation and publication require separate approval. See the [[Orchestrator Security Audit]] for the seven findings and evidence. Once approved, track implementation in the repository's `PLAN.md` and record installation decisions and observed harness results in the vault.
+See the [[Orchestrator Security Audit]] for the seven findings and evidence and the [repository plan](../../../PLAN.md#audit-remediation) for live status. Publication remains a separate decision.
 
 ## 1. Requirements & Constraints
 

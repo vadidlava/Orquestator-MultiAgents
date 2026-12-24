@@ -52,3 +52,14 @@ uses `opencode runtime-auditor` as the final two arguments.
 definition has changed.
 
 The cases in `assets/fixtures/` illustrate the manual five-field read-back.
+
+## Independent approval subject
+
+`check-roster.py` can print a subject digest with `--subject` after the
+local read-back succeeds. The digest binds the harness, role, revision,
+and complete normalized definition. Obtain approval for that subject
+through a trusted operator or platform before using an elevated role.
+Pass that independently obtained digest as `--approved-digest` to check
+the current subject. The validator checks equality. It does not verify
+the provenance of an arbitrary value passed on the command line. A changed
+subject needs a new approval. See the main skill for the dispatch route.

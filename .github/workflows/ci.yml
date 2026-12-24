@@ -1,0 +1,111 @@
+name: Verify packages
+
+'on':
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.12', '3.x']
+
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Unit suite, CLI and ZIP parity, and upgrade behavior
+        run: python -B -m unittest discover -s scripts/tests -v
+
+      - name: Windows PowerShell launcher tests
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:ORQUESTATOR_TEST_POWERSHELL = (Get-Command powershell.exe -CommandType Application).Source
+          python -B -m unittest scripts.tests.test_install_launcher.PowerShellLauncherTests -v
+          exit $LASTEXITCODE
+
+      - name: Smoke-test installed ZIPs and validator fixtures
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from zipfile import ZipFile
+
+          def run(*args, expect=0):
+              result = subprocess.run(
+                  [sys.executable, "-B", *map(str, args)], capture_output=True, text=True,
+              )
+              if result.returncode != expect:
+                  raise SystemExit(f"{args}: expected {expect}, got {result.returncode}\n"
+                                   f"{result.stdout}{result.stderr}")
+              return result.stdout
+
+          with TemporaryDirectory(prefix="orquestator-ci-") as directory:
+              root = Path(directory)
+              dist = root / "dist"
+              run("scripts/build.py", "--out", dist)
+              skill_roots = {
+                  "codex": ".agents/skills",
+                  "opencode": ".agents/skills",
+                  "claude-code": ".claude/skills",
+              }
+              for harness, skill_root in skill_roots.items():
+                  bundle = root / f"{harness}-bundle"
+                  target = root / f"{harness} scratch project"
+                  target.mkdir()
+                  with ZipFile(dist / f"orquestator-{harness}.zip") as archive:
+                      archive.extractall(bundle)
+
+                  installer = bundle / "install.py"
+                  run(installer, "--target", target)
+                  if any(target.iterdir()):
+                      raise SystemExit(f"{harness}: preview changed the project")
+                  run(installer, "--target", target, "--apply")
+                  if "0 file change(s)" not in run(installer, "--target", target, "--apply"):
+                      raise SystemExit(f"{harness}: reapplying changed the project")
+
+                  skills = target / skill_root
+                  roster = skills / "managing-roster/scripts"
+                  fixtures = roster / "fixtures"
+                  passing = sorted(fixtures.glob("plan-*-pass.md"))
+                  failing = sorted(fixtures.glob("plan-*-fail.md"))
+                  if not passing or not failing:
+                      raise SystemExit(f"{harness}: missing roster fixtures")
+                  for case in passing + failing:
+                      expected = 1 if case in failing else 0
+                      run(roster / "check-roster.py", case, "opencode", "runtime-auditor",
+                          expect=expected)
+
+                  review = skills / "reviewing-code/scripts"
+                  fixtures = review / "fixtures"
+                  run(review / "check-review.py", fixtures / "review-pass.md", "--root", fixtures)
+                  run(review / "check-review.py", fixtures / "review-no-evidence-fail.md",
+                      "--root", fixtures, expect=1)
+
+                  briefing = skills / "briefing/scripts"
+                  fixtures = briefing / "fixtures"
+                  run(briefing / "validate-brief.py", fixtures / "brief-pass.md")
+                  run(briefing / "validate-brief.py", fixtures / "brief-no-original-request-fail.md",
+                      expect=1)
+                  print(f"{harness}: ZIP preview, install, reapply and validator fixtures passed")
+          PY

@@ -14,18 +14,22 @@ or push code, and never approve or merge.
 
 ## Inputs
 
-- The final diff (only the diff — re-discover context by reading it).
+- The final diff and the exact revision it represents. For Git, use the commit
+  ID, plus the captured diff identity for uncommitted changes.
 - `PLAN.md` §5 (acceptance criteria) and the tester's evidence report
-  (commands, exit codes, failures).
+  (revision, commands, exit codes, failures).
 - The project's detected conventions, per the per-project file.
 
 ## Workflow
 
 Copy this checklist into your reply and check each item off as you go:
 
-- [ ] 0. **Machine gate (verify, do not re-review).** Formatter, linter,
-  type checker, tests and dependency scan are green in CI. If any
-  failed, stop and return the change to the author.
+- [ ] 0. **Machine gate.** Verify that the CI and test evidence covers the
+  revision under review and that the project's required checks passed. Check
+  the applicable formatter, linter, type checker, tests, and dependency scan
+  against the workflow. Report failed, missing, or stale evidence to the
+  orchestrator before issuing a passing verdict. The orchestrator routes a
+  failure to the role that owns the check or change.
 - [ ] 1. **Review in Google's priority order** — design, functionality,
   complexity, tests, naming, comments, style, consistency, documentation
   — with the test of each area in `references/review-criteria.md`.
@@ -52,11 +56,12 @@ Copy this checklist into your reply and check each item off as you go:
   not re-litigate the plan — flag deviations *from* it. If a finding
   needs an architecture, boundary, contract or API decision, name it and
   escalate it to the orchestrator instead of deciding it yourself.
-- [ ] 7. **Write the report** — fill in `assets/review-template.md`
+- [ ] 7. **Return the draft report to the orchestrator** using `assets/review-template.md`
   exactly (same headings, same order). Findings sorted Critical → High →
   Medium → Low → Nit; verdict Approve / Approve with nits / Request
-  changes / Block; compliment specific good work. Then run the validator
-  and fix the report — never the reviewed code — until it passes.
+  changes / Block. Include the reviewed revision in the Summary. Return
+  the report text in your response and correct it if the orchestrator relays
+  validation errors. Keep the review read-only throughout.
 
 ## What is mechanizable, what stays judgement
 
@@ -80,13 +85,30 @@ Copy this checklist into your reply and check each item off as you go:
 
 ## Running the validator
 
-You have no shell by design; delegate the run to the tester — the base
-role with shell — as a short verification delegation: the script path
-(`scripts/check-review.py`), the review file, and the exact command
-(`python3 scripts/check-review.py <review-file> [--root <dir>]`). The
-tester returns the exit code and the literal output. A non-zero exit is
-stop-and-fix: correct the report and re-run; never deliver past a failing
-validator. What it checks: a Summary with one of the four verdicts; every
+The orchestrator owns this handoff. Keep the received draft as literal data in
+a task-scoped scratch artifact associated with its reviewed revision. The
+principal may stage the unchanged draft under the briefing skill's verification
+artifact scope or use an approved artifact transfer. The reviewer has no
+file-writing or dispatch role. If neither route is available, report the missing capability and keep review
+closure pending.
+
+The orchestrator delegates validation of that artifact to the tester using the
+verified briefing runner with `--project <approved-checkout> review <report-file>
+--revision <observed-revision>` from the verified checkout. The report path is
+relative to that checkout. Use the tested commit ID and, if dirty, append
+`+` and the SHA-256 of the exact reviewed change artifact, including
+in-scope untracked content. Without a commit, use `artifact:` followed by
+the SHA-256 of the complete snapshot that was tested and reviewed.
+The validator-only dispatch is fixed-brief class (a). It reads the existing
+artifact and validates citations under the checkout. The tester returns the exit
+code and literal output with sensitive material redacted, associated with the
+reviewed revision and draft. The orchestrator checks the tested identity,
+the report identity and the validator result together. On
+failure, the orchestrator relays defects to the reviewer and validates the
+revised draft before accepting it. A change to the reviewed revision also
+requires fresh verification and review for that revision.
+
+The validator checks a Summary with one of the four verdicts; every
 finding heading as `[Severity] Category — file:line` with a valid
 severity; every finding with a `- Why:` evidence line (Critical/High also
 need `- Fix:` and `- Repro:`); findings sorted by severity, then file,
@@ -98,9 +120,9 @@ checks differ, the validator governs. Exit 0 prints
 
 ## If there is no python3
 
-Do the same checks by reading — the procedure above lists every one of
-them, and the tester reports each one by hand. A check done by hand has
-the same stop-and-fix rule as the script.
+The orchestrator delegates the same checks by reading to the tester using
+the format and citation checklist above. The tester reports the method and
+the result for that draft and revision. A failed check keeps the draft open.
 
 ## Evaluation
 

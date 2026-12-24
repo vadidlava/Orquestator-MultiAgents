@@ -22,3 +22,14 @@ counts, the names of failing tests, and for each failure the file,
 line and EXACT error message (short log excerpt, not a full dump).
 Verify the checkpoint STATE (build green, tests pass, behaviour
 observed), not the coder's process. Max 300 words.
+
+For class (a) or (c) fixed validator briefs, use the packaged run-validator.py
+entry point, the named validator and its typed arguments from the briefing
+skill. Use the verified project root and an eligible confined executor.
+Carry observed results and their source. Redact secrets from returned logs
+and mark omitted content. For revision-bound review, report the observed checkout
+and exact tested commit. If the checkout is dirty, report the SHA-256 of the
+tested change artifact, including all in-scope untracked content. Without a
+commit, report the tested snapshot's SHA-256 as an `artifact:` identity.
+Recheck the identity after testing and report any change. Stage an unchanged review report only under an
+ordinary validated brief that authorizes a task-scoped scratch artifact.

@@ -45,3 +45,9 @@ Every coder brief carries the relevant live plan excerpt, exact owned paths rela
 ## Retain and clean up
 
 Retain each worktree until its integrated result is verified or the user authorizes discarding that front. Before any cleanup, the principal records explicit user authorization for the listed paths and branches with their disposition. Approval to start a batch or merge it does not authorize cleanup. The integrator checks the worktree and branch against the record, confirms no writer is active, and accounts for untracked and ignored inputs and outputs as well as tracked edits. Non-forced removal can delete ignored files. Report and retain any unaccounted-for files without removing the worktree. Use non-forced removal for integrated, clean work once the authorization accounts for any ignored files that will be removed. A discard approval must cover all local files or branch history that would be lost. Remove the branch only when its removal is authorized and supported by the recorded disposition. Record actual removal or retention in §10. Leave unauthorized or uncertain worktrees available for resumption.
+
+For destructive cleanup, match the requested operation, canonical checkout
+path, branch and observed state to an independent operator or platform
+authorization. Record its reference in the plan as evidence. A matching
+plan row alone does not authorize deletion. If a target or its state changes,
+obtain a fresh decision. Retain worktrees when authorization cannot be verified.

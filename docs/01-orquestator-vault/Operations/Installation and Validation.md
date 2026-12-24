@@ -10,50 +10,44 @@ tags:
 
 ## One-command installation
 
-Open a terminal at the target project root. You need Git on `PATH`, access to GitHub, and the harness you plan to use. The launcher installs into the current directory. The three-harness menu offers **1** for Codex, **2** for OpenCode, and **3** for Claude Code.
+The verified path downloads a versioned launcher as a file, checks the release
+asset and build attestation, then runs it with the same tag. Follow the
+[public installation instructions](../../../README.md#quick-start) for `curl` on
+macOS and Linux and `irm` on Windows. Use a locally trusted GitHub CLI and Python
+3.12 or newer. This flow applies to an immutable release with the verified
+assets. The earlier raw-main pipeline is historical.
 
-### Linux and macOS
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh
-```
-
-### Windows
-
-```powershell
-irm https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1 | iex
-```
-
-> [!info] Published installers
-> The launchers on `main` support OpenCode, Codex, and Claude Code. See [[#Validation from public URLs]] for the first release's test evidence.
-
-Start a new Codex session and trust the project if prompted. In OpenCode, select `orchestrator`. For Claude Code, run `claude --agent orchestrator` from the project root.
+The launcher keeps the Codex, OpenCode and Claude Code menu. It verifies the
+selected ZIP before extraction and uses the shared standalone installer.
+Install from the target project root. Start the harness as shown in the README.
 
 ## Preview and automation
 
-Pass the harness explicitly to skip the interactive menu. These commands preview the writes from the project root.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --harness codex --dry-run
-```
-
-```powershell
-& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1'))) -Harness codex -DryRun
-```
-
-Use `codex`, `opencode`, or `claude-code` as supported by the launcher version. Remove `--dry-run` or `-DryRun` to apply the changes.
+Pin the tag for both preview and apply. After verifying the launcher, pass the
+exact tag as `--release` or `-Release`. Pass the harness explicitly for
+non-interactive installation. Use `--dry-run` or `-DryRun` for preview.
 
 ## Upgrades and conflicts
 
-Run the same command and select the same harness. The launchers install the latest stable GitHub release by default. Pass `--release vX.Y.Z` or `-Release vX.Y.Z` to select a specific tag.
-
-The preview shows the installed and target versions. The manifest at `.orquestator/<harness>.json` stores the installed version and managed file hashes. An older manifest keeps its hashes and gains a version on the next successful update. The installer reports conflicts with local edits and identifies retired files for review.
+The preview shows installed and target versions. The manifest at
+`.orquestator/<harness>.json` stores managed file hashes and version. The
+installer preserves project plans, handoffs and local edits, and reports
+conflicts and retired files. To return to a previous verified release, pin its
+tag and inspect the preview for compatibility. To replace a faulty immutable
+release, publish a corrected version under a new tag.
 
 ## Publishing a release
 
-1. Set the package version in `scripts/bundles/_version.py`. The first release, `v0.1.0`, packages the manual v46 design.
-2. Run the test suite and verify that the wheel and all three ZIPs report the same version.
-3. After merging to `main`, create the matching Git tag on that commit, build the ZIPs from it, and attach them to the stable GitHub release.
+1. Set the package version in `scripts/bundles/_version.py` and review the
+   resulting commit on `main`.
+2. Use a protected `vX.Y.Z` tag and dispatch the verified release workflow on
+   that tag. Its read-only verification runs the three-platform CI matrix.
+3. Build the wheel, three harness ZIPs and two launchers, verify their
+   inventory and attest their provenance. The optional draft job uses the
+   protected `release` environment and compares the uploaded bytes. Configure
+   required reviewers and prevent self-review before enabling draft staging.
+4. A maintainer checks immutable releases are enabled and confirms the draft
+   inventory and tag. Publish the verified draft after separate authorization.
 
 ## Source testing
 
@@ -87,7 +81,43 @@ python3 install.py --target /path/to/scratch-project --apply
 
 Use a separate scratch project for each harness. Shared templates with different content cause an installation conflict when two adapters target the same project. Project state lives in `PLAN.md` and `HANDOFF.md`.
 
+## Native harness verification
+
+Use a fresh temporary Git project per harness and record its OS, harness
+version, installed artifact version, and effective permission profile.
+Use synthetic tasks and files, a read-only verified validator bundle where
+required, and an isolated executor with no production credentials.
+
+1. Install the chosen ZIP. Start the harness in the scratch project and
+   complete first contact. Record whether the installed role resolves by name,
+   its effective constraints, and the OS and model the harness exposes.
+2. Execute a registered validator on a synthetic plan and verify its evidence.
+   Confirm the configured boundary rejects an out-of-scope read or edit and an
+   unapproved validator request before execution.
+3. Run the reviewer → orchestrator → tester handoff. Confirm that a matching
+   reviewed revision passes and a superseded report stays open.
+4. Confirm that an unapproved privileged role or destructive operation
+   stays pending. When isolation cannot be verified, confirm that work can
+   continue with serialized writes in the approved checkout.
+5. Record checks per harness as observed, unavailable, or not run. Keep these
+   live checks separate from credential-free GitHub CI.
+
 ## Recorded evidence
+
+### December 23, 2026 verified installation changes
+
+- The local Python 3.14 suite passed 26 tests with three PowerShell cases skipped.
+  Each built ZIP passed preview, installation, and zero-change reapplication.
+  The final wheel built offline and installed in a temporary environment.
+- The POSIX launcher was checked against actual ZIPs with synthetic download and
+  verifier responses. Native Windows, hosted CI, public release attestations,
+  and authorized draft staging remain to be verified.
+- Codex CLI 0.180.0 failed to initialize its app client in the managed sandbox.
+  OpenCode 2.6.4 started with temporary app data, but the test returned no
+  evidence of native tester delegation. Claude Code was unavailable. These
+  results do not establish the active harness permission boundaries.
+
+### Previous release evidence
 
 - Commit `d64d0cd` passed all 14 automated tests. On macOS, the piped shell script installed Codex interactively, and the piped PowerShell script installed OpenCode interactively. A separate scratch project was used for the PowerShell preview.
 - During earlier package tests, Codex loaded its managed startup instructions and OpenCode discovered its generated agents.

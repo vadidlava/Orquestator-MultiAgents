@@ -233,3 +233,13 @@ matrix agent; the trigger event with type, evidence and date. A check done by ha
 The validator checks the form and consistency of the existing per-agent record. Review the worktree isolation table
 against the active harness and the batch evidence. Checking that the team and its verdicts are justified requires
 reading the full definitions and examining the evidence.
+
+## Effective security boundaries
+
+Use [the effective permission profile](assets/effective-permission-profile.md)
+when establishing role and harness boundaries. Record the active identity,
+read and write roots, shell access, network scope, and connector capabilities.
+Use benign checks for the boundaries the task requires and state which results
+are documented, observed, or unverified. A successful policy or fixture check
+does not establish live confinement. If a required boundary is unavailable,
+hold that operation and continue work within the verified profile.

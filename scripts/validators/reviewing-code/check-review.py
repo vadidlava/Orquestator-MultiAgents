@@ -2,7 +2,7 @@
 """Validate a code review report's format.
 
 Usage:
-    python3 check-review.py <review-file> [--root <dir>]
+    python3 check-review.py <review-file> [--root <dir>] [--revision <identity>]
 
 Checks:
   (a) A Summary section exists with a Verdict line naming one of
@@ -26,6 +26,7 @@ Any failure exits 1 and lists each failure.
 Only the Python standard library is used; runs on macOS, Linux, Windows.
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -121,29 +122,26 @@ def parse_findings(lines):
 
 
 def main(argv):
-    root = None
-    positional = []
-    i = 1
-    while i < len(argv):
-        if argv[i] == "--root":
-            if i + 1 >= len(argv):
-                print("usage: check-review.py <review-file> [--root <dir>]")
-                return 2
-            root = Path(argv[i + 1])
-            i += 2
-        else:
-            positional.append(argv[i])
-            i += 1
-    if len(positional) != 1:
-        print("usage: check-review.py <review-file> [--root <dir>]")
-        return 2
-    review_path = Path(positional[0])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--revision")
+    args = parser.parse_args(argv[1:])
+    root, review_path = args.root, args.report
     if not review_path.is_file():
         print(f"FAIL: review file not found: {review_path}")
         return 1
     text = review_path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
     failures = []
+
+    if args.revision is not None:
+        summary = re.search(r"(?ms)^## Summary[ \t]*\n(.*?)(?=^##[ \t]|\Z)", text)
+        observed = re.findall(
+            r"(?m)^- Reviewed revision:[ \t]*(\S+)[ \t]*$", summary[1] if summary else ""
+        )
+        if observed != [args.revision]:
+            failures.append("FAIL: the Summary must identify the exact reviewed revision once.")
 
     # (a) Verdict present and one of the four.
     verdict = None

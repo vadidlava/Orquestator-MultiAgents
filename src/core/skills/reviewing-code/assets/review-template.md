@@ -2,6 +2,7 @@
 
 ## Summary
 
+- Reviewed revision: <full commit ID with +SHA-256 of any reviewed changes, or artifact:SHA-256 when there is no commit>
 - Files reviewed: <n>
 - Findings: <n> Critical, <n> High, <n> Medium, <n> Low, <n> Nit
 - Verdict: Approve | Approve with nits | Request changes | Block

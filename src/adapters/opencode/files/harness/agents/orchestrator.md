@@ -3,11 +3,32 @@ description: "Orchestrates multi-stage work — plans it itself, owns PLAN.md, m
 mode: primary
 steps: 50
 permissions:
-  - action: edit
+  - action: "*"
     resource: "*"
     effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*.env"
+    effect: ask
+  - action: read
+    resource: "*.env.*"
+    effect: ask
+  - action: read
+    resource: "*.env.example"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
   - action: edit
     resource: "PLAN.md"
+    effect: allow
+  - action: edit
+    resource: ".orquestator/verification/*.md"
     effect: allow
   - action: edit
     resource: "roster-approval-*.md"
@@ -15,8 +36,38 @@ permissions:
   - action: edit
     resource: ".opencode/agents/*.md"
     effect: allow
-  - action: shell
+  - action: skill
     resource: "*"
-    effect: deny
+    effect: allow
+  - action: question
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: ask
+  - action: websearch
+    resource: "*"
+    effect: ask
+  - action: subagent
+    resource: "*"
+    effect: ask
+  - action: subagent
+    resource: "explore"
+    effect: allow
+  - action: subagent
+    resource: "architect"
+    effect: allow
+  - action: subagent
+    resource: "coder"
+    effect: allow
+  - action: subagent
+    resource: "reviewer"
+    effect: allow
+  - action: subagent
+    resource: "tester"
+    effect: allow
+  - action: subagent
+    resource: "technical-lead"
+    effect: allow
 ---
 {{orchestrator_body}}

@@ -15,7 +15,7 @@ Orquestator MultiAgents defines the orchestrator and its specialist roles. Each 
 
 [HTML version of the diagram](../Assets/installation-architecture.html)
 
-`install.sh` and `install.ps1` fetch the CLI from `main`. The CLI combines the shared core with the selected adapter and installs the resulting files. ZIPs use the same definitions and can be installed after extraction. See [[Installation and Validation]].
+The diagram shows the original installation route. The verified `install.sh` and `install.ps1` now download and verify the chosen harness ZIP from the selected GitHub release. The source CLI and ZIP builder combine the shared core with the selected adapter and use the same installer. See [[Installation and Validation]].
 
 | Path | Responsibility |
 | --- | --- |

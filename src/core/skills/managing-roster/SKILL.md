@@ -61,6 +61,19 @@ unchanged bundled or built-in role uses the usual delegation checks.
    mechanical comparison differs. Correct the definition or get approval
    for a revised proposal before delegating. On resume, use the live plan
    and approval file as the source of the current revision.
+   For a role that gains filesystem write, shell, connector, delegation, or
+   other sensitive capabilities, require approval from an independent operator or
+   platform for this exact harness, name, and revision. Obtain the digest with
+   the roster validator's `--subject` mode, have the independent actor verify the
+   definition and authorize that subject, then verify with `--approved-digest`
+   obtained through that trusted channel. Independently verify that the approval
+   covers the project and its effective grants as well. The digest covers the
+   role definition and revision. A change to effective grants or checkout
+   identity needs separate approval even if the definition digest is unchanged.
+   A plan or approval file writable by
+   the agent cannot supply that independent authorization. If approval cannot
+   be verified, keep the elevated role pending. Repeat the check after revision
+   changes.
 5. **Record the result.** In the live plan, record the checked revision,
    active definition, effective restrictions, check mode, and evidence.
    Record the reason when the check is manual. Record why the
@@ -84,7 +97,7 @@ class (a) fixed brief under `briefing`, using the installed script and live
 plan:
 
 ```sh
-python3 <managing-roster-directory>/scripts/check-roster.py PLAN.md <harness> <role>
+python3 -I -S -B <verified-briefing-runner> --project <approved-project-root> roster PLAN.md <harness> <role>
 ```
 
 Use `codex`, `opencode`, or `claude-code` as the harness. Use the tester
@@ -99,7 +112,8 @@ permitted read tools to do the same comparison manually. Verify the latest
 approval link and record, then compare the complete active file with the
 approved harness definition. Record the mode and evidence in the live plan.
 If the evidence is inaccessible, withhold delegation to that role until it
-can be checked. A failed validator still requires correction and recheck.
+can be checked. This read-back does not replace independent authorization
+for an elevated role. A failed validator still requires correction and recheck.
 See `VALIDATION.md` for the checks and fixtures.
 
 ## Evaluation

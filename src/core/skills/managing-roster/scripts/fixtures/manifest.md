@@ -12,3 +12,4 @@
 - plan-indented-link-fail.md — expected: fail — a link in indented code cannot supersede a pending entry
 - plan-other-section-link-fail.md — expected: fail — a level-three numbered heading closes the team section
 - plan-commented-record-fail.md — expected: fail — a commented user approval line cannot supply approval evidence
+- plan-reissued-revision-pass.md — expected: pass for local read-back, fail with revision 2's independently approved digest
