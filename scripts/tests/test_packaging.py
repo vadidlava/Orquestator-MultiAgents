@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -71,6 +72,34 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(
                     json.loads(archive.read("bundle.json")),
                     {"harness": harness, "version": __version__},
+                )
+
+    def test_lf_and_crlf_sources_produce_identical_zips(self):
+        for label, newline in (("lf", "\n"), ("crlf", "\r\n")):
+            root = self.workspace / label
+            for directory in ("src", "scripts"):
+                shutil.copytree(
+                    SOURCE.parent / directory,
+                    root / directory,
+                    ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
+                )
+            shutil.copyfile(SOURCE.parent / "LICENSE", root / "LICENSE")
+            for path in root.rglob("*"):
+                if path.name == "LICENSE" or path.suffix in {
+                    ".md", ".toml", ".yaml", ".txt", ".py"
+                }:
+                    path.write_text(
+                        path.read_text(encoding="utf-8"), encoding="utf-8", newline=newline
+                    )
+            result = run_python(root / "scripts/build.py", "--out", root / "dist")
+            self.assertEqual(result.returncode, 0, f"{label}: {result.stderr}")
+
+        for harness in HARNESSES:
+            with self.subTest(harness=harness):
+                archive = f"dist/orquestator-{harness}.zip"
+                self.assertEqual(
+                    (self.workspace / "lf" / archive).read_bytes(),
+                    (self.workspace / "crlf" / archive).read_bytes(),
                 )
 
     def test_cli_init_installs_the_same_files_as_each_zip(self):

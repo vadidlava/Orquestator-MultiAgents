@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from ._version import __version__
-from .rendering import ADAPTERS, PACKAGE, SOURCE, render_installation
+from .rendering import ADAPTERS, PACKAGE, SOURCE, read_source, render_installation
 
 
 def package_files(harness):
@@ -16,8 +16,8 @@ def package_files(harness):
     if startup is not None:
         files["startup.md"] = startup
 
-    files["LICENSE"] = (SOURCE.parent / "LICENSE").read_bytes()
-    files["install.py"] = (PACKAGE / "installer/project.py").read_bytes()
+    files["LICENSE"] = read_source(SOURCE.parent / "LICENSE")
+    files["install.py"] = read_source(PACKAGE / "installer/project.py")
     metadata = {"harness": harness, "version": __version__}
     files["bundle.json"] = (json.dumps(metadata) + "\n").encode()
     files["README.md"] = f"""# Orquestator MultiAgents {__version__} for {harness}

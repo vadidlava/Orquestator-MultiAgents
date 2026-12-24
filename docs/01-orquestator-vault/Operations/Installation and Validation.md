@@ -88,6 +88,11 @@ python3 scripts/build.py
 
 The suite checks CLI and ZIP parity, reinstall and conflict behavior,
 launcher option forwarding, and harness selection in non-interactive shells.
+It also builds all three ZIPs from separate LF and CRLF source trees and
+compares their bytes. Git checks out package text with LF. The generator
+normalizes CRLF before parsing roles and skill headers, including when
+the sources were copied outside Git. Existing project files retain their
+local line endings when the installer updates the Codex startup block.
 
 ## ZIP testing and manual distribution
 

@@ -6,10 +6,6 @@ Use one entry per task. Record its scope, owner, acceptance checks, and next ste
 
 ## In Progress
 
-### Windows packaging and publication checks
-
-The lead owns the fix for [the Windows build failure](https://github.com/vadidlava/Orquestator-MultiAgents/actions/runs/51492410035). The annotated baseline `checkpoint/before-windows-packaging-0fc9d66ff674` points to `0fc9d66ff674ecbcfc0e7f8b81eaffae4f6e537b`. Use a shared checkout with serial edits for this small packaging change. Compare LF and CRLF builds for Codex, OpenCode and Claude Code, verify preview, install and reapply, and check the hosted matrix. Keep the launchers, public commands and agent behavior unchanged. Publish the reviewed documentation, fix and both checkpoints on GitHub. Keep release promotion separate.
-
 ### Audit remediation
 
 Owner is the lead session. Implementation approved on 2026-12-23. The work spans Codex, OpenCode, and Claude Code. The [audit report](docs/01-orquestator-vault/Records/Orchestrator%20Security%20Audit.md) records the seven findings. The [remediation specification](docs/01-orquestator-vault/Records/Audit%20Remediation%20Plan.md) records the detailed tasks, paths, dependencies, and tests.
@@ -52,9 +48,15 @@ Before the first implementation edit for a new feature, identify its verified co
 
 ## Blocked
 
-No blocked pushes. GitHub CLI authentication restored HTTPS access and the remote `develop` branch reached `0fc9d66`. Publication of the checkpoint tags is tracked above.
+No blocked pushes. GitHub CLI authentication restored HTTPS access and the remote `develop` branch reached `0fc9d66`.
 
 ## Done
+
+### Normalize Windows packaging inputs
+
+The lead coordinated serial edits in a shared checkout for [the Windows build failure](https://github.com/vadidlava/Orquestator-MultiAgents/actions/runs/51492410035). The annotated baseline `checkpoint/before-windows-packaging-0fc9d66ff674` points to `0fc9d66ff674ecbcfc0e7f8b81eaffae4f6e537b`. The regression test reproduced the failure with CRLF before the fix. Git now checks out package text with LF and the generator also handles CRLF outside Git. Codex, OpenCode and Claude Code ZIPs were byte-identical across both line endings and to the baseline LF builds. Public launchers and role definitions stayed unchanged.
+
+Independent technical review confirmed CLI and ZIP parity, binary preservation and upgrade behavior. Local verification passed 28 tests with three PowerShell skips. All three packages passed preview, install, zero-change reapply and validator fixtures. The README quick start matches the public commands and `git diff --check` passed. For hosted verification, check [Verify packages on develop](https://github.com/vadidlava/Orquestator-MultiAgents/actions/workflows/ci.yml?query=branch%3Adevelop) for the fix commit, including Windows PowerShell. Release promotion remains separate.
 
 ### Keep the public install and update instructions to one command per platform
 

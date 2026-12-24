@@ -1,0 +1,4 @@
+# Keep package inputs consistent across Git checkouts.
+/src/** text=auto eol=lf
+/scripts/**/*.py text eol=lf
+/LICENSE text eol=lf

@@ -35,6 +35,14 @@ USER_SKILLS = ("optimizing-plan", "saving-context-handoff")
 TOKEN = re.compile(rb"\{\{([a-z_]+)\}\}")
 
 
+def read_source(path):
+    """Normalize packaged text even when the sources came from outside Git."""
+    content = path.read_bytes()
+    if path.name == "LICENSE" or path.suffix in {".md", ".py", ".toml", ".txt", ".yaml"}:
+        return content.replace(b"\r\n", b"\n")
+    return content
+
+
 def source_files(directory):
     if not directory.is_dir():
         raise ValueError(f"Missing package source directory: {directory}")
@@ -45,7 +53,7 @@ def source_files(directory):
         if path.is_symlink():
             raise ValueError(f"Source file must not be a symbolic link: {path}")
         if path.is_file() and path.suffix != ".pyc":
-            yield relative.as_posix(), path.read_bytes()
+            yield relative.as_posix(), read_source(path)
 
 
 def render(content, values):
@@ -63,7 +71,7 @@ def role_values(adapter, role):
     if not source.is_file():
         return {}
 
-    description, body = source.read_bytes().split(b"\n\n", 1)
+    description, body = read_source(source).split(b"\n\n", 1)
     fragments = adapter / "roles" / role
     preamble = fragments / "preamble.md"
     values = {"role_preamble": ""}
@@ -111,7 +119,7 @@ def render_installation(harness):
                 encoding="utf-8"
             ),
         }
-        prompt = (SOURCE / "core/orchestrator.md").read_bytes()
+        prompt = read_source(SOURCE / "core/orchestrator.md")
         values["orchestrator_body"] = (
             render(prompt, prompt_values).decode("utf-8").removesuffix("\n")
         )
@@ -156,4 +164,4 @@ def render_installation(harness):
             payload[path] = b"---\ndisable-model-invocation: true\n" + content[4:]
 
     startup = adapter_path / "startup.md"
-    return payload, startup.read_bytes() if startup.is_file() else None
+    return payload, read_source(startup) if startup.is_file() else None
