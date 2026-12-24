@@ -6,6 +6,10 @@ Use one entry per task. Record its scope, owner, acceptance checks, and next ste
 
 ## In Progress
 
+### Windows packaging and publication checks
+
+The lead owns the fix for [the Windows build failure](https://github.com/vadidlava/Orquestator-MultiAgents/actions/runs/51492410035). The annotated baseline `checkpoint/before-windows-packaging-0fc9d66ff674` points to `0fc9d66ff674ecbcfc0e7f8b81eaffae4f6e537b`. Use a shared checkout with serial edits for this small packaging change. Compare LF and CRLF builds for Codex, OpenCode and Claude Code, verify preview, install and reapply, and check the hosted matrix. Keep the launchers, public commands and agent behavior unchanged. Publish the reviewed documentation, fix and both checkpoints on GitHub. Keep release promotion separate.
+
 ### Audit remediation
 
 Owner is the lead session. Implementation approved on 2026-12-23. The work spans Codex, OpenCode, and Claude Code. The [audit report](docs/01-orquestator-vault/Records/Orchestrator%20Security%20Audit.md) records the seven findings. The [remediation specification](docs/01-orquestator-vault/Records/Audit%20Remediation%20Plan.md) records the detailed tasks, paths, dependencies, and tests.
@@ -48,11 +52,13 @@ Before the first implementation edit for a new feature, identify its verified co
 
 ## Blocked
 
-### Push `develop` and the audit checkpoint
-
-The baseline checkpoint and remediation commits are local. The HTTPS push to `origin` could not obtain GitHub credentials, and the SSH retry was rejected for lack of an authorized key. Resume with GitHub write authentication for `vadidlava`, then push `develop` and the audit checkpoint tag atomically to `origin`.
+No blocked pushes. GitHub CLI authentication restored HTTPS access and the remote `develop` branch reached `0fc9d66`. Publication of the checkpoint tags is tracked above.
 
 ## Done
+
+### Keep the public install and update instructions to one command per platform
+
+The README uses the exact published `curl | sh` and `irm | iex` commands for installation and updates. The vault documents optional previews using reviewed local copies of the launchers. Independent technical review confirmed the documentation scope, launcher flags, and links. Eight focused tests passed and three PowerShell cases were skipped. `git diff --check` passed.
 
 ### Restore compatibility with the published one-line installers
 

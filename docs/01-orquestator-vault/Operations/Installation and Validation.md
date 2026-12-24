@@ -18,20 +18,31 @@ root with Git and your chosen harness installed. The public commands execute
 Each launcher prompts for the harness and defaults to the latest stable
 GitHub release tag. It reuses `uvx` or `uv` when available and otherwise
 prepares a temporary copy of uv. It runs `orquestator init` from the tagged
-source with the current directory as the project root. For preview and
-version selection on the public path, see
-[Update or choose a version](../../../README.md#update-or-choose-a-version).
+source with the current directory as the project root. Repeat the same
+quick-start command to update to the latest stable release.
 
 The published commands execute the launcher before any independent
 verification. See [[Orchestrator Security Audit]] for the open H3 finding.
 
 ## Preview and automation
 
-For a read-only preview, pass `--dry-run` on macOS and Linux or `-DryRun`
-on Windows. Pass `--harness` or `-Harness` for unattended selection, and use
-`--release` or `-Release` to pin a version. The linked
-[README](../../../README.md#update-or-choose-a-version)
-has copyable examples for both platforms.
+To preview project changes for a specific release, run a reviewed local copy
+of the installer from the target project root. Replace the example path with
+the path to that copy and `v0.1.0` with the release tag you want. Choose your
+harness at the prompt.
+
+```sh
+sh '/path/to/install.sh' --release v0.1.0 --dry-run
+```
+
+```powershell
+& 'C:\path\to\install.ps1' -Release v0.1.0 -DryRun
+```
+
+Remove `--dry-run` or `-DryRun` to apply. To preview the latest stable release,
+omit the release argument. For unattended selection, pass `--harness` or
+`-Harness` with your harness name. Existing installations without version
+metadata keep their file history when upgraded.
 
 ## Upgrades and conflicts
 

@@ -28,17 +28,7 @@ Choose a harness when prompted. Run the same command to install or update to the
 
 ## Update or choose a version
 
-To update to the latest stable release, repeat the [quick start](#quick-start) and choose your harness. To preview a specific version, replace `v0.1.0` with its release tag and choose your harness when prompted.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.sh | sh -s -- --release v0.1.0 --dry-run
-```
-
-```powershell
-& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/vadidlava/Orquestator-MultiAgents/main/install.ps1'))) -Release v0.1.0 -DryRun
-```
-
-Remove the preview flag to apply. Existing installations without version metadata keep their file history when upgraded.
+To update to the latest stable release, repeat the [quick start](#quick-start) and choose your harness. The [installation guide](https://github.com/vadidlava/Orquestator-MultiAgents/blob/develop/docs/01-orquestator-vault/Operations/Installation%20and%20Validation.md#preview-and-automation) covers previewing changes and choosing a specific release.
 
 ## What gets installed
 
