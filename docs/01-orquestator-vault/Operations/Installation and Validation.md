@@ -10,46 +10,42 @@ tags:
 
 ## One-command installation
 
-Keep both public installers and their copyable commands in the
-[README quick start](../../../README.md#quick-start). On macOS and Linux,
-`curl` downloads `install.sh` and `sh` starts it. On Windows, `irm` downloads
-`install.ps1` and PowerShell runs it under the local execution policy. Run
-the relevant block from the project root with an authenticated GitHub CLI
-from a trusted source and Python 3.12 or later.
+Use the [README quick start](../../../README.md#quick-start) from the project
+root with Git and your chosen harness installed. The public commands execute
+`install.sh` with `curl | sh` on macOS and Linux and `install.ps1` with
+`irm | iex` on Windows. Both scripts are served from `main`.
 
-Each block resolves the stable tag once and downloads the launcher into a
-temporary directory. It verifies the immutable release asset, checks the
-attestation for the official repository and release workflow at that tag,
-then compares the downloaded bytes with the digest for the named asset.
-The first failed check stops execution. The launcher offers Codex, OpenCode,
-and Claude Code, verifies the selected ZIP from the same tag before extraction,
-then uses the shared standalone installer. The quick start applies the install
-after harness selection.
+Each launcher prompts for the harness and defaults to the latest stable
+GitHub release tag. It reuses `uvx` or `uv` when available and otherwise
+prepares a temporary copy of uv. It runs `orquestator init` from the tagged
+source with the current directory as the project root. For preview and
+version selection on the public path, see
+[Update or choose a version](../../../README.md#update-or-choose-a-version).
+
+The published commands execute the launcher before any independent
+verification. See [[Orchestrator Security Audit]] for the open H3 finding.
 
 ## Preview and automation
 
-To preview and then apply the same release, pin a published `vX.Y.Z` tag in both
-runs. On macOS and Linux, replace the `tag=$(gh api ...)` assignment with
-`tag=vX.Y.Z`. On Windows, replace the `$Tag = gh api ...` assignment with
-`$Tag = 'vX.Y.Z'` and replace the first `if` condition with
-`$Tag -cnotmatch '\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'`.
-Keep the same tag throughout download, verification, and launcher execution.
-
-In the last installer invocation, add `--dry-run` on macOS and Linux or
-`-DryRun` on Windows. Remove the flag when ready to apply. For unattended
-installation, also pass `--harness codex` or `-Harness codex`, using `opencode`
-or `claude-code` as needed.
+For a read-only preview, pass `--dry-run` on macOS and Linux or `-DryRun`
+on Windows. Pass `--harness` or `-Harness` for unattended selection, and use
+`--release` or `-Release` to pin a version. The linked
+[README](../../../README.md#update-or-choose-a-version)
+has copyable examples for both platforms.
 
 ## Upgrades and conflicts
 
 The preview shows installed and target versions. The manifest at
 `.orquestator/<harness>.json` stores managed file hashes and version. The
 installer preserves project plans, handoffs and local edits, and reports
-conflicts and retired files. To return to a previous verified release, pin its
+conflicts and retired files. To return to a previous release, pin its
 tag and inspect the preview for compatibility. To replace a faulty immutable
 release, publish a corrected version under a new tag.
 
 ## Publishing a release
+
+The release workflow attests the build assets for maintainers. The public
+quick start continues to install from the tagged source through uv.
 
 1. Set the package version in `scripts/bundles/_version.py` and review the
    resulting commit on `main`.
@@ -80,8 +76,7 @@ python3 scripts/build.py
 ```
 
 The suite checks CLI and ZIP parity, reinstall and conflict behavior,
-verification failures, option forwarding, and harness selection in
-non-interactive shells.
+launcher option forwarding, and harness selection in non-interactive shells.
 
 ## ZIP testing and manual distribution
 
@@ -119,7 +114,11 @@ required, and an isolated executor with no production credentials.
 
 ## Recorded evidence
 
-### December 23, 2026 verified installation changes
+### December 23, 2026 release verification prototype
+
+The prototype in commit `e0b587d` tested pre-execution verification with
+GitHub CLI. The public quick start retains the one-line install from `main`.
+See [[Decisions#Verified GitHub installation]].
 
 - The local Python 3.14 suite passed 26 tests with three PowerShell cases skipped.
   Each built ZIP passed preview, installation, and zero-change reapplication.

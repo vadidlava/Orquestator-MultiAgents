@@ -22,7 +22,7 @@ The manual v46 release was the basis for the installable project. [[Multi-Agent 
 
 ## Installation and validation
 
-The verified launchers use a pinned GitHub release, then install the verified ZIP for the selected harness through its standalone installer. This route requires a trusted local GitHub CLI and Python 3.12 or later. The CLI and ZIPs share the installer. See [[Installation and Validation]] and [[Decisions]].
+The public launchers use the latest stable GitHub release by default and run `orquestator init` through uv from the tagged source. `curl | sh` serves macOS and Linux, and `irm | iex` serves Windows. The release workflow attests build assets for maintainers. See [[Installation and Validation]] and [[Decisions]].
 
 The first release passed 14 tests. On macOS, each public installer applied 161 changes and reported zero on reinstall. OpenCode completed a startup delegation to the installed `tester`. In Codex, direct selection by name remains open, although a subagent returned evidence with the role instructions supplied in its brief. Native Windows validation and live Claude Code delegation remain open. See [[Inbox#Known follow-ups]].
 

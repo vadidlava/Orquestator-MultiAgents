@@ -15,14 +15,18 @@ Shared definitions live in `src/core/` and integrations in `src/adapters/`. The 
 
 ## Verified GitHub installation
 
-Maintain `install.sh` for macOS and Linux and `install.ps1` for Windows.
-Keep copyable instructions for both in the public README. Use `curl` and
-`sh` on macOS and Linux and `irm` and PowerShell on Windows. Download the
-launcher for a pinned GitHub release. Verify the named launcher and its build
-provenance before execution. The launcher then verifies the harness ZIP
-from the same tag and runs the existing standalone installer. The first
-public scripts served from `main` were introduced in commit `d64d0cd`.
-See [[Installation and Validation#One-command installation]].
+Maintain `install.sh` for macOS and Linux and `install.ps1` for Windows. Keep
+the published `curl | sh` and `irm | iex` commands against `main` in the
+README. The first public scripts served from `main` were introduced in
+commit `d64d0cd`. See [[Installation and Validation#One-command installation]].
+
+The default installation requires Git and the chosen harness, resolves the
+latest stable release, and handles uv in the launcher. A release verification
+prototype in `e0b587d` required users to install and authenticate GitHub CLI
+first and was withdrawn from the public install path. Release asset
+attestations remain available as part of the maintainer workflow. H3 stays
+open while the one-line commands execute the first launcher directly from
+`main`. See [[Installation and Validation#Publishing a release]].
 
 ## Git history and branch roles
 

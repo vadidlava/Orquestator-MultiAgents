@@ -16,7 +16,7 @@ tags:
 
 # Audit Remediation Plan
 
-**Status: Implementation approved on 2026-12-23.** This plan covers Codex, OpenCode and Claude Code, and keeps GitHub as the public distribution channel. macOS and Linux use `curl`. Windows uses `irm`. Both download an asset as a file before any package code runs.
+**Status: Implementation approved on 2026-12-23.** This plan records the original remediation design for Codex, OpenCode, and Claude Code. Phase 4's GitHub CLI requirement was withdrawn from the public installation path to preserve the one-line `curl | sh` and `irm | iex` commands. The release workflow still builds and attests assets for maintainers. The public H3 finding remains open.
 
 See the [[Orchestrator Security Audit]] for the seven findings and evidence and the [repository plan](../../../PLAN.md#audit-remediation) for live status. Publication remains a separate decision.
 
