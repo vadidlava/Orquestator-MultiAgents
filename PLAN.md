@@ -48,9 +48,17 @@ Before the first implementation edit for a new feature, identify its verified co
 
 ## Blocked
 
-No blocked tasks.
+### Push `develop` and the audit checkpoint
+
+The baseline checkpoint and remediation commits are local. The HTTPS push to `origin` could not obtain GitHub credentials, and the SSH retry was rejected for lack of an authorized key. Resume with GitHub write authentication for `vadidlava`, then push `develop` and the audit checkpoint tag atomically to `origin`.
 
 ## Done
+
+### Clarify GitHub installation on each platform
+
+The lead kept `install.sh` for macOS and Linux and `install.ps1` for Windows. The README provides a copyable install block for each platform covering all three harnesses. It starts the verified local launcher with `sh` or PowerShell after downloading it with `curl` or `irm`. The quick start applies the install after harness selection. The vault records the standing requirement to maintain both installers and explains preview, version pinning, unattended installs, and verification.
+
+The independent technical review found no blocking issues. Both POSIX documentation checks ran the extracted README block and confirmed that it invokes the verified launcher with the selected tag. Invalid tags, download failures, release or attestation verification failures, and digest mismatches stopped before execution. The PowerShell block matched the previous verification sequence and invokes the documented apply mode. The suite passed 26 tests with three PowerShell skips. Documentation links and `git diff --check` passed. Native PowerShell and a published immutable release remain pending.
 
 ### Conditional worktree isolation for parallel writers
 

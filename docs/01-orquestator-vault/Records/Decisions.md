@@ -15,8 +15,10 @@ Shared definitions live in `src/core/` and integrations in `src/adapters/`. The 
 
 ## Verified GitHub installation
 
-Use `curl` on macOS and Linux and `irm` on Windows to download the launcher
-for a pinned GitHub release. Verify the named launcher and its build
+Maintain `install.sh` for macOS and Linux and `install.ps1` for Windows.
+Keep copyable instructions for both in the public README. Use `curl` and
+`sh` on macOS and Linux and `irm` and PowerShell on Windows. Download the
+launcher for a pinned GitHub release. Verify the named launcher and its build
 provenance before execution. The launcher then verifies the harness ZIP
 from the same tag and runs the existing standalone installer. The first
 public scripts served from `main` were introduced in commit `d64d0cd`.

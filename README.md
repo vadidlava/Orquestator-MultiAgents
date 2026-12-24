@@ -4,15 +4,17 @@ A multi-agent orchestrator for **OpenCode**, **Codex**, and **Claude Code**. It 
 
 ## Quick start
 
-Use a current authenticated GitHub CLI installed from a trusted source, Python 3.12 or later,
-and your chosen harness. Start from the target project root. The commands
-resolve the latest stable tag once, download its launcher, and verify the
-named release asset and its build provenance before running a preview.
+From the project root, run the installer for your platform. You need a current,
+authenticated GitHub CLI (`gh`) from a trusted source, Python 3.12 or later,
+and your chosen harness. The command installs the files after you select
+Codex, OpenCode, or Claude Code. See the
+[preview and automation guide](https://github.com/vadidlava/Orquestator-MultiAgents/blob/develop/docs/01-orquestator-vault/Operations/Installation%20and%20Validation.md#preview-and-automation)
+to preview changes first, pin a version, or install unattended.
 
 ### macOS and Linux
 
-Run in a POSIX shell. To select a particular release, set `tag` to the exact
-published version instead of using the GitHub latest-release lookup.
+In a POSIX shell, use `curl` to download `install.sh` from GitHub, then run
+the verified file with `sh`.
 
 ```sh
 (
@@ -35,14 +37,14 @@ published version instead of using the GitHub latest-release lookup.
         --jq '.assets[] | select(.name == "install.sh") | .digest')
     actual=$(python3 -I -c 'import hashlib,sys; from pathlib import Path; print("sha256:" + hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest())' "$launcher")
     test "$expected" = "$actual"
-    sh "$launcher" --release "$tag" --dry-run
+    sh "$launcher" --release "$tag"
 )
 ```
 
 ### Windows
 
-Run in Windows PowerShell 5.1 or later. To select a particular release, assign
-the exact published version to `$Tag` and skip the lookup and its exit check.
+In PowerShell 5.1 or later, use `irm` to download `install.ps1` from GitHub,
+then run the verified file with PowerShell.
 
 ```powershell
 & {
@@ -69,22 +71,15 @@ the exact published version to `$Tag` and skip the lookup and its exit check.
         $Expected = $MatchingAssets[0].digest
         $Actual = "sha256:" + (Get-FileHash -Algorithm SHA256 -LiteralPath $Launcher).Hash.ToLowerInvariant()
         if ($Expected -cne $Actual) { throw 'Launcher digest did not match.' }
-        & $Launcher -Release $Tag -DryRun
+        & $Launcher -Release $Tag
     } finally {
         Remove-Item -LiteralPath $Scratch -Recurse -Force
     }
 }
 ```
 
-Choose a harness when prompted. Once the preview looks right, rerun the
-verified sequence with the same tag and remove `--dry-run` or `-DryRun`
-to apply. For automation, pass an explicit harness with `--harness` or
-`-Harness`. The launcher verifies the selected ZIP from that same tag before
-extracting it. Use this sequence for updates as well. The installer reports
-conflicts with local edits.
-
-These commands require a release with verified assets from the new release
-workflow. Verification failure stops before installation.
+Run the same command to update. The installer reports conflicts with local
+edits. These commands require an immutable GitHub release with verified assets.
 
 | Harness | Start the orchestrator |
 | --- | --- |

@@ -10,22 +10,35 @@ tags:
 
 ## One-command installation
 
-The verified path downloads a versioned launcher as a file, checks the release
-asset and build attestation, then runs it with the same tag. Follow the
-[public installation instructions](../../../README.md#quick-start) for `curl` on
-macOS and Linux and `irm` on Windows. Use a locally trusted GitHub CLI and Python
-3.12 or newer. This flow applies to an immutable release with the verified
-assets. The earlier raw-main pipeline is historical.
+Keep both public installers and their copyable commands in the
+[README quick start](../../../README.md#quick-start). On macOS and Linux,
+`curl` downloads `install.sh` and `sh` starts it. On Windows, `irm` downloads
+`install.ps1` and PowerShell runs it under the local execution policy. Run
+the relevant block from the project root with an authenticated GitHub CLI
+from a trusted source and Python 3.12 or later.
 
-The launcher keeps the Codex, OpenCode and Claude Code menu. It verifies the
-selected ZIP before extraction and uses the shared standalone installer.
-Install from the target project root. Start the harness as shown in the README.
+Each block resolves the stable tag once and downloads the launcher into a
+temporary directory. It verifies the immutable release asset, checks the
+attestation for the official repository and release workflow at that tag,
+then compares the downloaded bytes with the digest for the named asset.
+The first failed check stops execution. The launcher offers Codex, OpenCode,
+and Claude Code, verifies the selected ZIP from the same tag before extraction,
+then uses the shared standalone installer. The quick start applies the install
+after harness selection.
 
 ## Preview and automation
 
-Pin the tag for both preview and apply. After verifying the launcher, pass the
-exact tag as `--release` or `-Release`. Pass the harness explicitly for
-non-interactive installation. Use `--dry-run` or `-DryRun` for preview.
+To preview and then apply the same release, pin a published `vX.Y.Z` tag in both
+runs. On macOS and Linux, replace the `tag=$(gh api ...)` assignment with
+`tag=vX.Y.Z`. On Windows, replace the `$Tag = gh api ...` assignment with
+`$Tag = 'vX.Y.Z'` and replace the first `if` condition with
+`$Tag -cnotmatch '\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'`.
+Keep the same tag throughout download, verification, and launcher execution.
+
+In the last installer invocation, add `--dry-run` on macOS and Linux or
+`-DryRun` on Windows. Remove the flag when ready to apply. For unattended
+installation, also pass `--harness codex` or `-Harness codex`, using `opencode`
+or `claude-code` as needed.
 
 ## Upgrades and conflicts
 
@@ -66,7 +79,9 @@ python3 -B -m unittest discover -s scripts/tests
 python3 scripts/build.py
 ```
 
-The suite checks CLI and ZIP parity, reinstall and conflict behavior, option forwarding, temporary `uv` cleanup, and harness selection in non-interactive shells.
+The suite checks CLI and ZIP parity, reinstall and conflict behavior,
+verification failures, option forwarding, and harness selection in
+non-interactive shells.
 
 ## ZIP testing and manual distribution
 
